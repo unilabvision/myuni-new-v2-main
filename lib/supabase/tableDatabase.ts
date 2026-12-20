@@ -54,7 +54,10 @@ const formsTables = new Set([
 
 const rpcDatabases: Record<string, SupabaseDatabase> = {
   get_public_campaign: 'identity',
+  myuni_membership_clone_plan: 'identity',
   myuni_membership_deliver_pass: 'identity',
+  myuni_membership_publish_plan: 'identity',
+  myuni_membership_save_draft: 'identity',
   get_course_rating_summary: 'learning',
   match_case_result_with_user: 'learning',
 };
