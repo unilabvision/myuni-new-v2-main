@@ -13,7 +13,8 @@ interface Note {
   content_type: string;
   file_url?: string;
   is_ai_generated: boolean;
-  secret_key?: string; // Gizli anahtar için
+  /** The answer stays on the server; this only says the note asks for it. */
+  requires_key?: boolean;
 }
 
 const PROGRESS_SAVE_INTERVAL_SECONDS = 60;
@@ -187,6 +188,7 @@ export function MyUNINotes({
   const [secretKeyInput, setSecretKeyInput] = useState('');
   const [secretKeyResult, setSecretKeyResult] = useState<'correct' | 'incorrect' | null>(null);
   const [showSecretKeyForm, setShowSecretKeyForm] = useState(false);
+  const [secretKeyChecking, setSecretKeyChecking] = useState(false);
 
 
   // Merge texts
@@ -421,16 +423,37 @@ export function MyUNINotes({
     updateSecretKeyUrl(note);
   };
 
+  // The key is checked on the server, which also marks the lesson complete;
+  // the browser never receives the answer.
   const handleSecretKeyVerification = async () => {
-    if (!currentNote || !currentNote.secret_key) return;
+    if (!currentNote || currentNote.content_type !== 'secret_key' || type !== 'event') return;
+    if (!secretKeyInput.trim() || secretKeyChecking) return;
 
-    const enteredKey = secretKeyInput.trim().toLowerCase();
-    const correctKey = currentNote.secret_key.toLowerCase();
+    setSecretKeyChecking(true);
+    let correct = false;
+    try {
+      const res = await fetch('/api/event-content/verify-key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          noteId: currentNote.id,
+          key: secretKeyInput,
+          progressId: progressTrackingId,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      correct = res.ok && json.success === true && json.correct === true;
+    } catch (error) {
+      console.error('Secret key verification failed:', error);
+    } finally {
+      setSecretKeyChecking(false);
+    }
 
-    if (enteredKey === correctKey) {
+    if (correct) {
       setSecretKeyResult('correct');
       setShowSecretKeyForm(false);
-      // Otomatik olarak bölümü tamamla
+      // Already completed on the server; this saves reading time and notifies
+      // the parent (onComplete) as before.
       await handleProgressSave(readingTime, true);
     } else {
       setSecretKeyResult('incorrect');
@@ -741,7 +764,7 @@ export function MyUNINotes({
                   />
                   <button
                     onClick={handleSecretKeyVerification}
-                    disabled={!secretKeyInput.trim()}
+                    disabled={!secretKeyInput.trim() || secretKeyChecking}
                     className="px-4 py-2 text-sm bg-amber-600 hover:bg-amber-700 disabled:bg-amber-300 disabled:cursor-not-allowed text-white rounded-md transition-colors whitespace-nowrap"
                   >
                     {t.verifyKey}

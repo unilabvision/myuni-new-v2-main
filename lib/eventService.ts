@@ -148,7 +148,8 @@ export interface EventNote {
   file_url?: string;
   is_ai_generated: boolean;
   order_index: number;
-  secret_key?: string; // Gizli anahtar için
+  /** secret_key itself stays on the server; this flags a note that needs it. */
+  requires_key?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -320,38 +321,25 @@ export async function getEventSections(eventId: string): Promise<EventSection[]>
 // EVENT LESSON CONTENT - NOTES ONLY
 // ========================================
 
+/**
+ * Notes and videos of an event section, via /api/event-content (enrolled users
+ * only). Called from the browser (MyUNINotes, MyUNIQuick). It used to query
+ * the tables with the public key, which RLS blocks, and the rows included each
+ * note's secret_key. Notes now come without it; `requires_key` marks the ones
+ * whose answer is checked by /api/event-content/verify-key.
+ */
 export async function getEventLessonContent(sectionId: string) {
   try {
-    // Get notes content for the section
-    const { data: notes, error: notesError } = await supabase
-      .from('myuni_event_notes')
-      .select('id, title, content, content_type, file_url, is_ai_generated, order_index, secret_key')
-      .eq('section_id', sectionId)
-      .eq('is_active', true)
-      .order('order_index', { ascending: true });
-
-    if (notesError) {
-      console.error('Error fetching event notes:', notesError);
+    const res = await fetch(`/api/event-content?sectionId=${encodeURIComponent(sectionId)}`);
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.success === false) {
+      throw new Error(json.error || `Request failed (${res.status})`);
     }
-
-    // Get videos for this section
-    const { data: videos, error: videosError } = await supabase
-      .from('myuni_event_videos')
-      .select('id, lesson_id, title, description, vimeo_id, video_url, thumbnail_url, duration_seconds, order_index')
-      .eq('lesson_id', sectionId)
-      .order('order_index', { ascending: true });
-
-    if (videosError) {
-      console.error('Error fetching event videos:', videosError);
-    }
-
-    const result = {
-      notes: notes || [],
-      videos: videos || [], // Return actual videos
-      quicks: []  // No quicks for events
+    return {
+      notes: json.data?.notes || [],
+      videos: json.data?.videos || [],
+      quicks: [],
     };
-
-    return result;
   } catch (error) {
     console.error('Error fetching event lesson content:', error);
     return {

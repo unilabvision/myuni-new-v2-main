@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { updateUserEventProgress } from '@/lib/eventProgressService';
+import { isCompletionLockedBySecretKey } from '@/lib/eventContentAccess';
 
 /**
  * POST /api/event-competition-results
@@ -25,6 +26,10 @@ export async function POST(request: NextRequest) {
         { success: false, error: 'competitionId is required' },
         { status: 400 }
       );
+    }
+
+    if (lessonId && (await isCompletionLockedBySecretKey(userId, lessonId))) {
+      return NextResponse.json({ success: false, error: 'secret_key_required' }, { status: 403 });
     }
 
     const { data: existing } = await supabaseAdmin
