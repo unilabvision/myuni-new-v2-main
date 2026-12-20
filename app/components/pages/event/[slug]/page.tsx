@@ -4,7 +4,7 @@ import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, MapPin, Users, Clock, AlertCircle, Star } from 'lucide-react';
-import { getEventBySlug, mapEventTypeToLocale } from '../../../../../lib/eventService';
+import { getEventBySlug } from '../../../../../lib/eventService';
 import { getEventAttendeeCount } from '../../../../../lib/eventUtils'; // Import the function
 import { isEventRegistrationOpen } from '@/lib/events/eventRegistration';
 import EventHeroSection from './components/EventHeroSection';
@@ -209,7 +209,7 @@ export default function EventDetailPage({ params }: EventDetailPageProps) {
 
   // Utility function to safely get text values
   const getTextValue = (key: string): string => {
-    const value = (t as any)[key];
+    const value = (t as Record<string, unknown>)[key];
     return typeof value === 'string' ? value : 
            typeof value === 'object' ? JSON.stringify(value) : 
            String(value || '');

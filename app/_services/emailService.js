@@ -1,5 +1,6 @@
 // app/_services/emailService.js - Updated with Event Support
 import nodemailer from 'nodemailer';
+import { resolvePublicBaseUrl } from '../../lib/publicBaseUrl';
 
 // Buyer-supplied strings (name, cart item titles, discount codes) are
 // interpolated into this HTML email — which is sent to the buyer AND
@@ -74,7 +75,6 @@ const sendPurchaseConfirmationEmail = async (userInfo, courseInfo, orderInfo, lo
     
     // Determine if this is an event certificate (from orderInfo.itemType)
     const isEventCertificate = orderInfo.itemType === 'event';
-    const isCourseCertificate = orderInfo.itemType === 'course';
     
     // Email subject based on type
     let subject;
@@ -162,7 +162,6 @@ const sendPurchaseConfirmationEmail = async (userInfo, courseInfo, orderInfo, lo
             : 'Your course is ready. You can start immediately.');
     }
     
-    const { resolvePublicBaseUrl } = require('../../lib/publicBaseUrl');
     const baseUrl = resolvePublicBaseUrl();
     const courseUrl = isCertificate && orderInfo.certificateUrl 
       ? orderInfo.certificateUrl 

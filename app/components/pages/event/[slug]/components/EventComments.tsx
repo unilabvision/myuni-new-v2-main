@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
-import { Star, MessageCircle, Edit2, Trash2, Send, AlertCircle, CheckCircle, User, Lock, X, Check } from 'lucide-react';
+import { Edit2, Trash2, User, Lock, X, Check } from 'lucide-react';
 
 interface EventComment {
   id: string;
@@ -18,7 +18,6 @@ interface Event {
   id: string;
   slug: string;
   title: string;
-  [key: string]: any;
 }
 
 interface EventCommentsProps {
@@ -28,11 +27,9 @@ interface EventCommentsProps {
   locale?: string;
 }
 
-const EventComments: React.FC<EventCommentsProps> = ({ 
-  event, 
-  eventSlug, 
-  texts = {}, 
-  locale = 'tr' 
+const EventComments: React.FC<EventCommentsProps> = ({
+  event,
+  locale = 'tr'
 }) => {
   const { user, isLoaded } = useUser();
   const [comments, setComments] = useState<EventComment[]>([]);

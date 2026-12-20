@@ -1,30 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { 
-  User, 
-  Linkedin, 
-  Mail, 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  Users, 
-  Target, 
-  Award, 
-  Video, 
-  Mic, 
-  Globe, 
-  BookOpen,
-  MessageCircle,
-  Coffee,
-  Star,
-  Download,
-  ExternalLink,
-  Tag,
-  AlertCircle,
-  CheckCircle
-} from 'lucide-react';
+import { User, Linkedin, Mail, MapPin, Target, Video, Mic, BookOpen, Star, Download, ExternalLink, Tag, AlertCircle } from 'lucide-react';
 import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import EventComments from './EventComments';
@@ -92,7 +69,7 @@ interface EventSection {
   materials_url: string | null;
   slides_url: string | null;
   recording_url: string | null;
-  additional_resources: any | null;
+  additional_resources: unknown | null;
   tags: string[] | null;
   category: string | null;
   difficulty_level: 'beginner' | 'intermediate' | 'advanced' | null;
@@ -163,19 +140,16 @@ interface EventMainContentProps {
   locale?: string;
 }
 
-const EventMainContent: React.FC<EventMainContentProps> = ({ 
-  event, 
+const EventMainContent: React.FC<EventMainContentProps> = ({
+  event,
   texts = {},
-  eventId,
   eventSlug,
-  userId,
   locale = 'tr'
 }) => {
-  const router = useRouter();
   const [eventData, setEventData] = useState<Event | null>(event || null);
   const [sections, setSections] = useState<EventSection[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'overview' | 'agenda' | 'speakers' | 'comments'>('overview');
   const [showFullDescription, setShowFullDescription] = useState(false);
 
@@ -328,15 +302,6 @@ const EventMainContent: React.FC<EventMainContentProps> = ({
     }
   };
 
-  // Helper functions
-  const formatDate = (dateString: string): string => {
-    return new Date(dateString).toLocaleDateString(locale === 'en' ? 'en-US' : 'tr-TR', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
 
   const formatTime = (dateString: string): string => {
     return new Date(dateString).toLocaleTimeString(locale === 'en' ? 'en-US' : 'tr-TR', {
@@ -364,47 +329,8 @@ const EventMainContent: React.FC<EventMainContentProps> = ({
     return `${mins}m`;
   };
 
-  const getEventTypeText = (type: string): string => {
-    switch (type) {
-      case 'workshop': return locale === 'en' ? 'Workshop' : 'Atölye';
-      case 'seminar': return locale === 'en' ? 'Seminar' : 'Seminer';
-      case 'conference': return locale === 'en' ? 'Conference' : 'Konferans';
-      case 'meetup': return locale === 'en' ? 'Meetup' : 'Buluşma';
-      case 'webinar': return locale === 'en' ? 'Webinar' : 'Webinar';
-      default: return type;
-    }
-  };
 
-  const getSectionTypeText = (type: string): string => {
-    switch (type) {
-      case 'session': return locale === 'en' ? 'Session' : 'Oturum';
-      case 'presentation': return locale === 'en' ? 'Presentation' : 'Sunum';
-      case 'workshop': return locale === 'en' ? 'Workshop' : 'Atölye';
-      case 'panel': return locale === 'en' ? 'Panel' : 'Panel';
-      case 'networking': return locale === 'en' ? 'Networking' : 'Ağ Kurma';
-      case 'break': return locale === 'en' ? 'Break' : 'Ara';
-      case 'lunch': return locale === 'en' ? 'Lunch' : 'Öğle Arası';
-      case 'keynote': return locale === 'en' ? 'Keynote' : 'Ana Konuşma';
-      case 'qa': return locale === 'en' ? 'Q&A' : 'Soru-Cevap';
-      case 'opening': return locale === 'en' ? 'Opening' : 'Açılış';
-      case 'closing': return locale === 'en' ? 'Closing' : 'Kapanış';
-      default: return type;
-    }
-  };
 
-  const getSectionTypeColor = (type: string): string => {
-    switch (type) {
-      case 'keynote': return 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400';
-      case 'presentation': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400';
-      case 'workshop': return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
-      case 'panel': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-400';
-      case 'networking': return 'bg-pink-100 text-pink-800 dark:bg-pink-900/20 dark:text-pink-400';
-      case 'break': case 'lunch': return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
-      case 'qa': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-400';
-      case 'opening': case 'closing': return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/20 dark:text-indigo-400';
-      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
-    }
-  };
 
   const getDifficultyLevelText = (level: string | null): string => {
     if (!level) return '';

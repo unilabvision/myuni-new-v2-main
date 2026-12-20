@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { Play, BookOpen, ChevronDown, ChevronUp, Clock, FileText, Video, Award } from 'lucide-react';
+import { BookOpen, Video, Award } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import VideoPreviewModal from './VideoPreviewModal'; // Modal'ı import et
@@ -26,6 +26,17 @@ interface Section {
   lessons: Lesson[];
 }
 
+// A course listed inside a package, as returned by /api/public/packages/[slug].
+export interface PackageIncludedCourse {
+  id?: string;
+  slug: string;
+  title: string;
+  thumbnail_url?: string | null;
+  level?: string | null;
+  price?: number | null;
+  early_bird_price?: number | null;
+}
+
 interface CourseSectionsProps {
   courseSlug: string;
   courseId?: string;
@@ -42,14 +53,12 @@ interface CourseSectionsProps {
     noContentDesc?: string;
     retry?: string;
   };
-  included_courses?: any[];
+  included_courses?: PackageIncludedCourse[];
 }
 
-const CourseSections: React.FC<CourseSectionsProps> = ({ 
+const CourseSections: React.FC<CourseSectionsProps> = ({
   courseSlug,
   courseId = '',
-  sections,
-  totalLessons,
   locale = 'tr',
   texts = { 
     courseSections: 'Kurs İçeriği',
@@ -64,9 +73,6 @@ const CourseSections: React.FC<CourseSectionsProps> = ({
   },
   included_courses = []
 }) => {
-  const [openSections, setOpenSections] = useState<{ [key: number]: boolean }>({
-    0: true
-  });
   const [previewModal, setPreviewModal] = useState<{
     isOpen: boolean;
     lessonId: string | null;
@@ -82,55 +88,11 @@ const CourseSections: React.FC<CourseSectionsProps> = ({
     // Eğer courseSlug ile ek veri çekmek istersen buraya kod ekleyebilirsin
   }, [courseSlug]);
 
-  // Helper functions
-  const toggleSection = (index: number) => {
-    setOpenSections(prev => ({
-      ...prev,
-      [index]: !prev[index]
-    }));
-  };
 
-  const getLessonIcon = (type: string) => {
-    switch (type) {
-      case 'video':
-        return <Video className="w-4 h-4 text-neutral-400" />;
-      case 'text':
-        return <FileText className="w-4 h-4 text-neutral-400" />;
-      case 'quiz':
-        return <Award className="w-4 h-4 text-neutral-400" />;
-      case 'assignment':
-        return <BookOpen className="w-4 h-4 text-neutral-400" />;
-      default:
-        return <Play className="w-4 h-4 text-neutral-400" />;
-    }
-  };
 
-  const getLessonTypeLabel = (type: string) => {
-    const labels = {
-      video: 'Video',
-      text: 'Metin',
-      quiz: 'Quiz',
-      assignment: 'Ödev'
-    };
-    return labels[type as keyof typeof labels] || type;
-  };
 
-  const calculateSectionDuration = (lessons: Lesson[]) => {
-    return '0 dk';
-  };
 
-  const getTotalDuration = () => {
-    return 0;
-  };
 
-  // Önizleme modal'ını aç
-  const openPreviewModal = (lessonId: string, lessonTitle: string) => {
-    setPreviewModal({
-      isOpen: true,
-      lessonId,
-      lessonTitle
-    });
-  };
 
   // Önizleme modal'ını kapat
   const closePreviewModal = () => {
@@ -141,10 +103,6 @@ const CourseSections: React.FC<CourseSectionsProps> = ({
     });
   };
 
-  // Önizleme logic'i - sadece ilk bölümün ilk 3 video dersinde göster
-  const shouldShowPreview = (sectionIndex: number, lessonIndex: number, lessonType: string) => {
-    return sectionIndex === 0 && lessonIndex < 3 && lessonType === 'video' && !sections[sectionIndex]?.lessons[lessonIndex]?.isLocked;
-  };
 
   // Empty state
   if (included_courses.length === 0) {
@@ -185,7 +143,7 @@ const CourseSections: React.FC<CourseSectionsProps> = ({
       
       {/* Included Courses List */}
       <div className="space-y-4">
-        {included_courses.map((course: any, index: number) => {
+        {included_courses.map((course, index) => {
           const courseRoute = locale === 'tr' ? 'kurs' : 'course';
           const courseHref = `/${locale}/${courseRoute}/${course.slug}`;
           return (

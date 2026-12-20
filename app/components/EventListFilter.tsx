@@ -1,7 +1,7 @@
 //app/components/EventListFilter.tsx
 'use client';
 
-import { Calendar, MapPin, Clock, Users, Star, ArrowRight } from 'lucide-react';
+import { Calendar, MapPin, Clock, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -232,13 +232,6 @@ function EventList({ events, locale = 'tr', showFeaturedOnly = false }: EventLis
     
     // Get payment status
     const isPaidEvent = event.isPaid || event.is_paid;
-    
-    // Get online status
-    const isOnlineEvent = event.isOnline || event.is_online;
-    
-    // Get attendee counts
-    const currentAttendees = event.attendees || event.current_attendees || 0;
-    const maxAttendees = event.maxAttendees || event.max_attendees;
     
     // Get event date
     const eventDate = event.date || event.start_date;

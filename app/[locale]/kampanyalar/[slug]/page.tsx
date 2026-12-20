@@ -4,20 +4,13 @@ import React, { useEffect, useState, use } from 'react';
 import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import Link from 'next/link';
-import { ChevronRight, Calendar, ArrowLeft, Tag, Copy, Share2, Clock, Users, Gift, Percent } from 'lucide-react';
+import { ArrowLeft, Tag, Copy, Share2, Clock, Gift } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
 // Page Layout Component
 import PageLayout from '@/app/components/layout/PageLayout';
 
-// Supported languages
-type SupportedLocale = 'tr' | 'en';
 
-// Page parameters type
-interface PageParams {
-  locale: string;
-  slug: string;
-}
 
 // Campaign interface
 interface Campaign {
@@ -217,7 +210,6 @@ export default function CampaignDetailPage({
   }
 
   // Format dates
-  const createdDate = campaign ? formatDate(campaign.created_at, locale) : '';
   const validUntil = campaign ? formatDate(campaign.valid_until, locale) : '';
 
   // Check if campaign is active

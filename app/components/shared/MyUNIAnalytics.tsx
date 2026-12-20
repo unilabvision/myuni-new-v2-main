@@ -2,19 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  BarChart3, 
-  Clock, 
-  Target, 
-  TrendingUp, 
-  Award,
-  PlayCircle,
-  FileText,
-  Zap,
-  Users,
-  Calendar,
-  MessageSquare
-} from 'lucide-react';
+import { BarChart3, Clock, Target, TrendingUp, Award, PlayCircle, FileText, Zap, Users, MessageSquare } from 'lucide-react';
 
 import { getUserAnalytics } from '../../../lib/courseService';
 import { getUserEventAnalytics } from '../../../lib/eventService';

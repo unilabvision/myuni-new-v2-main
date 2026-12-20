@@ -7,28 +7,8 @@ import {
   EVENT_BANNER_HEIGHT,
   EVENT_BANNER_WIDTH,
 } from '@/lib/events/banner';
-import { isEventRegistrationOpen } from '@/lib/events/eventRegistration';
 import Image from 'next/image';
-import { 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  Users, 
-  User, 
-  Play, 
-  RotateCcw,
-  CheckCircle,
-  AlertCircle,
-  Award,
-  Share2,
-  Bookmark,
-  BookmarkPlus,
-  Linkedin,
-  Globe,
-  Video,
-  Target,
-  MessageCircle
-} from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 // Event interface matching the myuni_events schema
 interface Event {
@@ -130,18 +110,14 @@ interface EventHeroSectionProps {
   locale?: string;
 }
 
-const EventHeroSection: React.FC<EventHeroSectionProps> = ({ 
-  event, 
+const EventHeroSection: React.FC<EventHeroSectionProps> = ({
+  event,
   texts = {},
-  eventId,
-  eventSlug,
-  userId,
   locale = 'tr'
 }) => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loading] = useState(false);
+  const [error] = useState<string | null>(null);
   const [eventData, setEventData] = useState<Event | null>(event || null);
-  const [isBookmarked, setIsBookmarked] = useState(false);
   const [isLive, setIsLive] = useState(false);
 
   // Default texts
@@ -209,80 +185,15 @@ const EventHeroSection: React.FC<EventHeroSectionProps> = ({
     return eventData.banner_url || eventData.thumbnail_url || '/default-event-banner.jpg';
   };
 
-  const formatDate = (dateString: string): string => {
-    return new Date(dateString).toLocaleDateString(locale === 'en' ? 'en-US' : 'tr-TR', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
 
-  const formatTime = (dateString: string): string => {
-    return new Date(dateString).toLocaleTimeString(locale === 'en' ? 'en-US' : 'tr-TR', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
-  const formatDuration = (minutes: number | null): string => {
-    if (!minutes) return '';
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    if (hours > 0) {
-      return `${hours}h ${mins}m`;
-    }
-    return `${mins}m`;
-  };
 
-  const getEventStatusText = (status: string): string => {
-    switch (status) {
-      case 'upcoming': return defaultTexts.upcoming;
-      case 'ongoing': return defaultTexts.ongoing;
-      case 'completed': return defaultTexts.completed;
-      case 'cancelled': return defaultTexts.cancelled;
-      default: return status;
-    }
-  };
 
-  const getEventStatusColor = (status: string): string => {
-    switch (status) {
-      case 'upcoming': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400';
-      case 'ongoing': return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
-      case 'completed': return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
-      case 'cancelled': return 'bg-red-100 text-red-800 dark:bg-red-900/20 dark:text-red-400';
-      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
-    }
-  };
 
-  const getEventTypeText = (type: string): string => {
-    switch (type) {
-      case 'workshop': return locale === 'en' ? 'Workshop' : 'Atölye';
-      case 'seminar': return locale === 'en' ? 'Seminar' : 'Seminer';
-      case 'conference': return locale === 'en' ? 'Conference' : 'Konferans';
-      case 'meetup': return locale === 'en' ? 'Meetup' : 'Buluşma';
-      case 'webinar': return locale === 'en' ? 'Webinar' : 'Webinar';
-      default: return type;
-    }
-  };
 
-  const isRegistrationOpen = (eventData: Event): boolean =>
-    isEventRegistrationOpen({
-      is_registration_open: eventData.is_registration_open,
-      registration_deadline: eventData.registration_deadline,
-    });
 
-  const isEventFull = (eventData: Event): boolean => {
-    return eventData.max_attendees ? eventData.current_attendees >= eventData.max_attendees : false;
-  };
 
-  const canJoinEvent = (eventData: Event): boolean => {
-    return eventData.status === 'ongoing' && eventData.is_online && !!eventData.meeting_url;
-  };
 
-  const canWatchRecording = (eventData: Event): boolean => {
-    return eventData.status === 'completed' && eventData.is_online;
-  };
 
   // Check if event is live
   const checkLiveStatus = (eventData: Event) => {
@@ -301,59 +212,9 @@ const EventHeroSection: React.FC<EventHeroSectionProps> = ({
     return now >= startDate && now <= twoHoursAfterStart;
   };
 
-  // Check if event has expired
-  const isEventExpired = (eventData: Event): boolean => {
-    const now = new Date();
-    
-    // If event status is completed or cancelled, it's expired
-    if (eventData.status === 'completed' || eventData.status === 'cancelled') {
-      return true;
-    }
-    
-    // Check if event has ended based on end_date
-    if (eventData.end_date) {
-      const endDate = new Date(eventData.end_date);
-      return now > endDate;
-    }
-    
-    // If no end_date but has duration_minutes, calculate end time from start_date
-    if (eventData.duration_minutes) {
-      const startDate = new Date(eventData.start_date);
-      const calculatedEndTime = new Date(startDate.getTime() + eventData.duration_minutes * 60 * 1000);
-      return now > calculatedEndTime;
-    }
-    
-    // If no end_date and no duration, consider expired 2 hours after start for ongoing events
-    if (eventData.status === 'ongoing') {
-      const startDate = new Date(eventData.start_date);
-      const twoHoursAfterStart = new Date(startDate.getTime() + 2 * 60 * 60 * 1000);
-      return now > twoHoursAfterStart;
-    }
-    
-    return false;
-  };
 
-  // Handle registration
-  const handleRegister = () => {
-    // Placeholder for registration logic
-    console.log('Register for event:', eventData?.id);
-  };
 
-  // Handle bookmark toggle
-  const handleBookmarkToggle = () => {
-    setIsBookmarked(!isBookmarked);
-  };
 
-  // Handle share
-  const handleShare = () => {
-    if (navigator.share && eventData) {
-      navigator.share({
-        title: eventData.title,
-        text: eventData.description || '',
-        url: window.location.href
-      }).catch(console.error);
-    }
-  };
 
   // Effects
   useEffect(() => {

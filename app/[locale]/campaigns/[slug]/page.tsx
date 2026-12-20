@@ -4,16 +4,11 @@ import React, { useEffect, useState, use } from 'react';
 import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import Link from 'next/link';
-import { ChevronRight, Calendar, ArrowLeft, Tag, Copy, Share2, Clock, Users, Gift, Percent } from 'lucide-react';
+import { ArrowLeft, Tag, Copy, Share2, Clock, Gift } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import PageLayout from '@/app/components/layout/PageLayout';
 
-type SupportedLocale = 'tr' | 'en';
 
-interface PageParams {
-  locale: string;
-  slug: string;
-}
 
 interface Campaign {
   id: string;
@@ -35,6 +30,10 @@ interface Campaign {
   is_campaign: boolean;
   campaign_name: string;
   campaign_description: string;
+  // Optional English copy; campaign_discription_en is a misspelled legacy column.
+  campaign_name_en?: string | null;
+  campaign_description_en?: string | null;
+  campaign_discription_en?: string | null;
   campaign_cover_image: string | null;
   campaign_slug: string | null;
 }
@@ -202,7 +201,6 @@ export default function CampaignDetailPage({
     notFound();
   }
 
-  const createdDate = campaign ? formatDate(campaign.created_at, locale) : '';
   const validUntil = campaign ? formatDate(campaign.valid_until, locale) : '';
   const now = new Date();
   const validUntilDate = campaign ? new Date(campaign.valid_until) : new Date();
@@ -303,10 +301,10 @@ export default function CampaignDetailPage({
 
   // Prefer EN columns when locale is 'en'
   const displayName = locale === 'en' 
-    ? ((campaign as any).campaign_name_en || campaign.campaign_name)
+    ? (campaign.campaign_name_en || campaign.campaign_name)
     : campaign.campaign_name;
   const displayDescription = locale === 'en'
-    ? ((campaign as any).campaign_description_en || (campaign as any).campaign_discription_en || campaign.campaign_description)
+    ? (campaign.campaign_description_en || campaign.campaign_discription_en || campaign.campaign_description)
     : campaign.campaign_description;
 
   return (
@@ -538,12 +536,12 @@ export default function CampaignDetailPage({
                             className="block p-4 border border-neutral-200 dark:border-neutral-700 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors"
                           >
                             <h4 className="font-medium text-neutral-900 dark:text-neutral-100 mb-1 line-clamp-2">
-                              {locale === 'en' ? (relatedCampaign as any).campaign_name_en || relatedCampaign.campaign_name : relatedCampaign.campaign_name}
+                              {locale === 'en' ? relatedCampaign.campaign_name_en || relatedCampaign.campaign_name : relatedCampaign.campaign_name}
                             </h4>
                             <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-2 line-clamp-2">
                               {stripMarkdown(
                                 locale === 'en' 
-                                  ? ((relatedCampaign as any).campaign_description_en || (relatedCampaign as any).campaign_discription_en || relatedCampaign.campaign_description)
+                                  ? (relatedCampaign.campaign_description_en || relatedCampaign.campaign_discription_en || relatedCampaign.campaign_description)
                                   : relatedCampaign.campaign_description,
                                 160
                               )}

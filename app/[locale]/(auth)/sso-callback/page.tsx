@@ -1,7 +1,6 @@
 "use client";
 
 import { AuthenticateWithRedirectCallback } from "@clerk/nextjs";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 
@@ -11,7 +10,6 @@ interface SSOCallbackProps {
 
 export default function SSOCallback({ params }: SSOCallbackProps) {
   const [resolvedParams, setResolvedParams] = useState<{ locale: string } | null>(null);
-  const router = useRouter();
 
   useEffect(() => {
     params.then(setResolvedParams);

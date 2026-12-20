@@ -1,6 +1,6 @@
 // app/components/pages/contact/ContactPage.tsx
 import React from 'react';
-import { Phone, Mail, Users, Share2 } from 'lucide-react';
+import { Mail, Users, Share2 } from 'lucide-react';
 import ContactForm from './ContactForm';
 import content from './content';
 

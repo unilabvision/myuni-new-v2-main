@@ -272,7 +272,7 @@ function CheckoutContent({ params }: CheckoutPageProps) {
   const cartIdsParam = searchParams.get('cartIds') || '';
 
   const [courseData, setCourseData] = useState<CourseData | null>(null);
-  const [productData, setProductData] = useState<{ id: string; title: string; price: number; thumbnail_url?: string | null; slug: string; description: string } | null>(null);
+  const [, setProductData] = useState<{ id: string; title: string; price: number; thumbnail_url?: string | null; slug: string; description: string } | null>(null);
   const [itemType, setItemType] = useState<'course' | 'product' | 'package' | 'tier' | 'membership_pass'>('course');
   const [tierId, setTierId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

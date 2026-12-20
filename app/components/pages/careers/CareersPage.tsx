@@ -178,7 +178,7 @@ interface HeroSectionProps {
   onApplyClick: () => void;
 }
 
-function HeroSection({ content, locale, onApplyClick }: HeroSectionProps) {
+function HeroSection({ content, onApplyClick }: HeroSectionProps) {
   return (
     <section className="py-20 bg-white dark:bg-neutral-900">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
