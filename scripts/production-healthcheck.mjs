@@ -2,6 +2,7 @@ import process from 'node:process';
 
 const BASE_URL = (process.env.HEALTHCHECK_BASE_URL || 'https://www.myunilab.net').replace(/\/$/, '');
 const TIMEOUT_MS = Number(process.env.HEALTHCHECK_TIMEOUT_MS || 15_000);
+const HEALTHCHECK_SECRET = process.env.HEALTHCHECK_SECRET;
 const SKIP_PAYMENT = process.argv.includes('--skip-payment');
 
 const RESTORED_COURSE_IDS = new Set([
@@ -49,24 +50,69 @@ async function checkStatus(name, pathname, expectedStatus, init) {
   }
 }
 
+async function checkExternalStatus(name, url, expectedStatus = 200) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const startedAt = Date.now();
+  try {
+    const response = await fetch(url, {
+      cache: 'no-store',
+      headers: { 'user-agent': 'MyUniLab-Production-Healthcheck/1.0' },
+      signal: controller.signal,
+    });
+    record(
+      response.status === expectedStatus,
+      name,
+      `HTTP ${response.status}, ${Date.now() - startedAt} ms`,
+    );
+    await response.body?.cancel();
+  } catch (error) {
+    record(false, name, error instanceof Error ? error.message : String(error));
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function checkCoreHealth() {
   try {
-    const { response, latencyMs } = await request('/api/health');
+    const pathname = HEALTHCHECK_SECRET ? '/api/health/details' : '/api/health';
+    const { response, latencyMs } = await request(pathname, {
+      headers: HEALTHCHECK_SECRET
+        ? { authorization: `Bearer ${HEALTHCHECK_SECRET}` }
+        : undefined,
+    });
     const body = await response.json();
+    const hasDetails = Boolean(HEALTHCHECK_SECRET);
     const databaseChecks = body?.checks?.databases || {};
-    const databasesOk = ['identity', 'learning', 'forms'].every(
+    const databasesOk = !hasDetails || ['identity', 'learning', 'forms'].every(
       (database) => databaseChecks[database]?.ok === true,
     );
-    const ok = response.status === 200 && body?.ok === true && databasesOk && body?.checks?.payment?.ok === true;
-    record(ok, 'Core API / database / payment configuration', `HTTP ${response.status}, ${latencyMs} ms`);
+    const paymentOk = !hasDetails || body?.checks?.payment?.ok === true;
+    const rateLimitOk = !hasDetails || body?.checks?.rateLimit?.ok === true;
+    const ok = response.status === 200 && body?.ok === true && databasesOk && paymentOk && rateLimitOk;
+    record(
+      ok,
+      hasDetails
+        ? 'Core API / database / payment / rate-limit configuration'
+        : 'Public core API health',
+      `HTTP ${response.status}, ${latencyMs} ms`,
+    );
   } catch (error) {
-    record(false, 'Core API / database / payment configuration', error instanceof Error ? error.message : String(error));
+    record(
+      false,
+      HEALTHCHECK_SECRET
+        ? 'Core API / database / payment / rate-limit configuration'
+        : 'Public core API health',
+      error instanceof Error ? error.message : String(error),
+    );
   }
 }
 
 async function checkCatalogAndImages() {
   try {
-    const { response, latencyMs } = await request('/api/public/courses?locale=tr');
+    const { response, latencyMs } = await request(
+      `/api/public/courses?locale=tr&healthcheck=${Date.now()}`,
+    );
     const body = await response.json();
     const courses = Array.isArray(body?.courses) ? body.courses : [];
     record(response.ok && courses.length > 0, 'Public course catalog', `HTTP ${response.status}, ${courses.length} courses, ${latencyMs} ms`);
@@ -155,9 +201,15 @@ await Promise.all([
 await checkCatalogAndImages();
 await Promise.all([
   checkStatus('Course enrollment auth boundary', '/api/enrollments/me', 401),
+  checkStatus(
+    'Course lesson content auth boundary',
+    '/api/courses/lessons/healthcheck/content',
+    401,
+  ),
   checkStatus('Event enrollment auth boundary', '/api/event-enrollments/me', 401),
   checkStatus('Order history auth boundary', '/api/orders/me', 401),
   checkStatus('Certificate auth boundary', '/api/certificates/me', 401),
+  checkExternalStatus('Vimeo player SDK', 'https://player.vimeo.com/api/player.js'),
 ]);
 await checkPaymentBoundaries();
 
