@@ -1,5 +1,6 @@
 // app/[locale]/etkinlik/[slug]/page.tsx
 import type { Metadata } from "next";
+import { notFound } from 'next/navigation';
 import EventDetailPage from '../../../components/pages/event/[slug]/page';
 import { getEventBySlug, mapEventTypeToLocale } from '../../../../lib/eventService';
 
@@ -37,6 +38,7 @@ export async function generateMetadata({
   let eventLocation = '';
   let eventOrganizer = '';
 
+  let lookupFailed = false;
   try {
     eventData = await getEventBySlug(slug, locale);
     if (eventData) {
@@ -68,8 +70,13 @@ export async function generateMetadata({
       eventOrganizer = eventData.organizer_name || 'MyUNI';
     }
   } catch (error) {
+    lookupFailed = true;
     console.error('Error fetching event data for metadata:', error);
   }
+
+  // Unknown slug: answer 404 instead of inventing a title from the URL.
+  // A failed lookup (DB error) is not proof the event is gone, so it falls through.
+  if (!eventData && !lookupFailed) notFound();
 
   // HTML'den düz metne çevirme fonksiyonu - Rich text'i işlemek için geliştirildi
   const stripHtml = (html: string): string => {
@@ -370,6 +377,18 @@ export async function generateMetadata({
 
 export default async function Page({ params }: EventDetailProps) {
   const resolvedParams = await params;
+
+  let eventData: Awaited<ReturnType<typeof getEventBySlug>> | undefined;
+  try {
+    eventData = await getEventBySlug(resolvedParams.slug, resolvedParams.locale);
+  } catch (error) {
+    // DB error: render the page and let the client show its error state
+    // rather than telling crawlers the event does not exist.
+    console.error('[event-page] Failed to load event:', error);
+  }
+
+  // notFound() throws, so it must stay outside the try/catch above.
+  if (eventData === null) notFound();
   
   const eventParams = Promise.resolve({
     locale: resolvedParams.locale,

@@ -364,13 +364,12 @@ export default clerkMiddleware(async (auth, req) => {
 
   // Check for valid route first
   if (!isValidRoute(req)) {
-    console.log('❌ Invalid route detected:', pathname);
+    // Serve a real 404 at the requested URL. Redirecting to /tr/404 (200) or
+    // /en/collection made every unknown URL a soft 404 for search engines.
+    // The rewrite target matches no page, so the [...slug] catch-all calls
+    // notFound() and renders [locale]/not-found.tsx with status 404.
     const locale = pathname.startsWith('/tr') ? 'tr' : 'en';
-    // For EN invalid routes, redirect to collection listing instead of 404
-    if (locale === 'en') {
-      return NextResponse.redirect(new URL('/en/collection', req.url));
-    }
-    return NextResponse.redirect(new URL('/tr/404', req.url));
+    return NextResponse.rewrite(new URL(`/${locale}/__not-found`, req.url));
   }
 
   // Special handling for payment routes

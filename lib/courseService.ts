@@ -363,6 +363,9 @@ export async function getCourseBySlug(slug: string, locale: string = 'tr') {
       .eq('is_active', true)
       .single();
 
+    // PGRST116 = no matching row: the course does not exist (or is inactive).
+    // Return null so pages can answer 404; real DB errors still throw.
+    if (error?.code === 'PGRST116') return null;
     if (error) throw error;
     if (!data) return null;
 
