@@ -178,8 +178,6 @@ export async function getEventSectionsForAPI(eventId: string): Promise<{
   error?: string;
 }> {
   try {
-    console.log('API: Fetching event sections for eventId:', eventId);
-
     if (!eventId || typeof eventId !== 'string') {
       return {
         success: false,
@@ -211,8 +209,6 @@ export async function getEventSections(eventId: string): Promise<EventSection[]>
   if (!eventId?.trim()) return [];
 
   try {
-    console.log('Fetching event sections for eventId:', eventId);
-
     const { data: sections, error } = await supabase
       .from('myuni_event_sections')
       .select(EVENT_SECTION_COLUMNS)
@@ -226,7 +222,6 @@ export async function getEventSections(eventId: string): Promise<EventSection[]>
     }
 
     if (!sections?.length) {
-      console.log('No sections found for event:', eventId);
       return [];
     }
 
@@ -313,7 +308,6 @@ export async function getEventSections(eventId: string): Promise<EventSection[]>
       };
     });
 
-    console.log('Transformed sections:', transformedSections);
     return transformedSections;
 
   } catch (error) {
@@ -328,8 +322,6 @@ export async function getEventSections(eventId: string): Promise<EventSection[]>
 
 export async function getEventLessonContent(sectionId: string) {
   try {
-    console.log('Fetching event lesson content (notes only) for sectionId:', sectionId);
-
     // Get notes content for the section
     const { data: notes, error: notesError } = await supabase
       .from('myuni_event_notes')
@@ -340,14 +332,7 @@ export async function getEventLessonContent(sectionId: string) {
 
     if (notesError) {
       console.error('Error fetching event notes:', notesError);
-      console.log('Supabase error details:', notesError);
     }
-
-    console.log('Event notes loaded:', {
-      notesCount: notes?.length || 0,
-      sectionId: sectionId,
-      rawNotes: notes
-    });
 
     // Get videos for this section
     const { data: videos, error: videosError } = await supabase
@@ -360,14 +345,11 @@ export async function getEventLessonContent(sectionId: string) {
       console.error('Error fetching event videos:', videosError);
     }
 
-    // Debug: Log the exact return structure
     const result = {
       notes: notes || [],
       videos: videos || [], // Return actual videos
       quicks: []  // No quicks for events
     };
-
-    console.log('Returning event lesson content:', result);
 
     return result;
   } catch (error) {
@@ -412,8 +394,6 @@ export async function updateUserEventProgress(userId: string, sectionId: string,
 
 export async function getEventWithContent(eventSlug: string) {
   try {
-    console.log('Fetching event with content for slug:', eventSlug);
-
     const { data: event, error: eventError } = await supabase
       .from('myuni_events')
       .select(PUBLIC_EVENT_COLUMNS)
@@ -528,8 +508,6 @@ export async function getFeaturedEvents(_locale: string = 'tr') {
 
 export async function getEventsForFilter(_locale: string = 'tr') {
   try {
-    console.log('Fetching events for filter component');
-
     const { data, error } = await supabase
       .from('myuni_events')
       .select(PUBLIC_EVENT_COLUMNS)
@@ -542,11 +520,8 @@ export async function getEventsForFilter(_locale: string = 'tr') {
     }
 
     if (!data) {
-      console.log('No events found');
       return [];
     }
-
-    console.log(`Found ${data.length} events`);
 
     // Get enrollment counts for all events
     const eventIds = data.map(event => event.id);
@@ -605,7 +580,6 @@ export async function getEventsForFilter(_locale: string = 'tr') {
       };
     });
 
-    console.log('Transformed events for filter:', transformedEvents.length);
     return transformedEvents;
 
   } catch (error) {
@@ -690,8 +664,6 @@ export async function getAllEvents(_locale: string = 'tr') {
 
 export async function getEventBySlug(slug: string, locale: string = 'tr') {
   try {
-    console.log('Fetching event by slug:', slug);
-
     const { data, error } = await supabase
       .from('myuni_events')
       .select(PUBLIC_EVENT_COLUMNS)
@@ -709,11 +681,8 @@ export async function getEventBySlug(slug: string, locale: string = 'tr') {
     }
 
     if (!data) {
-      console.log('No event found with slug:', slug);
       return null;
     }
-
-    console.log('Found event:', data.title);
 
     // Get actual enrollment count for this event
     const enrollmentCountMap = await fetchEventEnrollmentCountMap([data.id]);
@@ -723,7 +692,6 @@ export async function getEventBySlug(slug: string, locale: string = 'tr') {
     let sections: EventSection[] = [];
     try {
       sections = await getEventSections(data.id);
-      console.log('Fetched', sections.length, 'sections for event');
     } catch (sectionError) {
       console.warn('Could not fetch sections for event:', sectionError);
       sections = [];
@@ -772,7 +740,6 @@ export async function getEventBySlug(slug: string, locale: string = 'tr') {
       updated_at: data.updated_at
     };
 
-    console.log('Returning event data with', sections.length, 'sections');
     return result;
 
   } catch (error) {
@@ -787,8 +754,6 @@ export async function getEventBySlug(slug: string, locale: string = 'tr') {
 
 export async function getUserEventEnrollment(userId: string, eventId: string) {
   try {
-    console.log('Checking user event enrollment:', { userId, eventId });
-
     const { data, error } = await supabase
       .from('myuni_event_enrollments')
       .select('id, user_id, event_id, enrolled_at, attendance_status, welcome_shown, notes')
@@ -806,8 +771,6 @@ export async function getUserEventEnrollment(userId: string, eventId: string) {
 
 export async function enrollUserToEvent(userId: string, eventId: string) {
   try {
-    console.log('Enrolling user to event:', { userId, eventId });
-
     const { data, error } = await supabase
       .from('myuni_event_enrollments')
       .insert({
