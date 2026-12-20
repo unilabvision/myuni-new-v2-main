@@ -1,6 +1,7 @@
 import { getPageFromSlug, pageRoutes } from '@/app/lib/routes';
 import PageHandler from '@/app/components/pages/PageHandler';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { default as aboutContentModule } from '@/app/components/pages/about/content';
 import { default as contactContentModule } from '@/app/components/pages/contact/content';
 import { getUnilabBlogContent } from '@/app/services/unilabBlogService';
@@ -23,8 +24,18 @@ const PageSlug = async ({ params }: PageProps) => {
 
   const pageType = getPageFromSlug(locale, slugString);
 
-  return <PageHandler pageType={pageType || 'not-found'} locale={locale} />;
+  // Unknown slug (or one PageHandler cannot render): real 404 status instead
+  // of a 200 "not found" page that search engines index as a soft 404.
+  if (!pageType || !RENDERABLE_PAGE_TYPES.has(pageType)) notFound();
+
+  return <PageHandler pageType={pageType} locale={locale} />;
 };
+
+// Page types PageHandler can render; keep in sync with its validPageType list.
+const RENDERABLE_PAGE_TYPES = new Set([
+  'about', 'projects', 'blog', 'services', 'careers', 'contact', 'terms',
+  'privacy', 'newsletter', 'egitmen', 'kulup', 'eventApplication', 'teamApplication',
+]);
 
 export default PageSlug;
 

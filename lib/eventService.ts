@@ -699,6 +699,10 @@ export async function getEventBySlug(slug: string, locale: string = 'tr') {
       .eq('is_active', true)
       .single();
 
+    // PGRST116 = no matching row: the event does not exist (or is inactive).
+    // Return null so pages can answer 404; real DB errors still throw.
+    if (error?.code === 'PGRST116') return null;
+
     if (error) {
       console.error('Supabase error fetching event by slug:', error);
       throw error;

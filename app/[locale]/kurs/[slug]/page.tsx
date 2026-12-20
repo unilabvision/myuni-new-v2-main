@@ -1,5 +1,6 @@
 // app/[locale]/kurs/[slug]/page.tsx
 import type { Metadata } from "next";
+import { notFound } from 'next/navigation';
 import CourseDetailPage from '../../../components/pages/kurs/[slug]/page';
 import { getCourseBySlug, getCourseTiers, mapLevelToLocale } from '../../../../lib/courseService';
 import type { CourseTier } from '@/lib/types/tier';
@@ -33,11 +34,9 @@ export async function generateMetadata({
   let coursePrice = 0;
   let courseType_internal = 'online';
 
+  let lookupFailed = false;
   try {
     courseData = await getCourseBySlug(slug, locale);
-    console.log('🔍 COURSE PAGE METADATA - Course data fetched:', courseData);
-    console.log('🔍 COURSE PAGE METADATA - Early bird price:', courseData?.early_bird_price);
-    console.log('🔍 COURSE PAGE METADATA - Early bird deadline:', courseData?.early_bird_deadline);
     if (courseData) {
       courseTitle = String(courseData.title || courseData.name || '');
       courseDescription = String(courseData.description || '');
@@ -46,8 +45,13 @@ export async function generateMetadata({
       courseType_internal = (courseData.course_type as string) || 'online';
     }
   } catch (error) {
+    lookupFailed = true;
     console.error('Error fetching course data for metadata:', error);
   }
+
+  // Unknown slug: answer 404 instead of inventing a title from the URL.
+  // A failed lookup (DB error) is not proof the course is gone, so it falls through.
+  if (!courseData && !lookupFailed) notFound();
 
   // HTML'den düz metne çevirme fonksiyonu
   const stripHtml = (html: string): string => {
@@ -212,13 +216,24 @@ export default async function Page({ params }: CourseDetailProps) {
   const resolvedParams = await params;
 
   let initialTiers: CourseTier[] = [];
+  let courseData: Awaited<ReturnType<typeof getCourseBySlug>> | undefined;
   try {
-    const courseData = await getCourseBySlug(resolvedParams.slug, resolvedParams.locale);
-    if (courseData?.id) {
-      initialTiers = await getCourseTiers(String(courseData.id));
-    }
+    courseData = await getCourseBySlug(resolvedParams.slug, resolvedParams.locale);
   } catch (error) {
-    console.error('[course-page] Failed to preload tiers:', error);
+    // DB error: render the page and let the client show its error state
+    // rather than telling crawlers the course does not exist.
+    console.error('[course-page] Failed to load course:', error);
+  }
+
+  // notFound() throws, so it must stay outside the try/catch above.
+  if (courseData === null) notFound();
+
+  if (courseData?.id) {
+    try {
+      initialTiers = await getCourseTiers(String(courseData.id));
+    } catch (error) {
+      console.error('[course-page] Failed to preload tiers:', error);
+    }
   }
 
   const courseParams = Promise.resolve({
