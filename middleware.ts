@@ -270,6 +270,13 @@ const isAuthFlowRoute = createRouteMatcher([
   '/en/complete-profile',
 ]);
 
+// Per-request tracing. Middleware runs on every page and API request, so these
+// lines would flood production logs; they print only in development.
+const isDevelopment = process.env.NODE_ENV === 'development';
+function debugLog(...args: unknown[]) {
+  if (isDevelopment) console.log(...args);
+}
+
 export default clerkMiddleware(async (auth, req) => {
   const { pathname } = req.nextUrl;
   
@@ -321,7 +328,7 @@ export default clerkMiddleware(async (auth, req) => {
 
   // Course-preview route'larını özel olarak handle et (next.config.js'te rewrite var)
   if (pathname.startsWith('/course-preview/')) {
-    console.log('🔄 Course preview route detected, allowing through for rewrite');
+    debugLog('🔄 Course preview route detected, allowing through for rewrite');
     return NextResponse.next();
   }
 
@@ -333,7 +340,7 @@ export default clerkMiddleware(async (auth, req) => {
 
 
   // Debug logging for development
-  if (process.env.NODE_ENV === 'development') {
+  if (isDevelopment) {
     console.log('🔍 Middleware Debug:', {
       pathname,
       userId: !!userId,
@@ -363,7 +370,7 @@ export default clerkMiddleware(async (auth, req) => {
   if (isPaymentRoute(req)) {
     // Payment success/failed pages should be accessible (Iyzico redirects)
     if (pathname.includes('/payment-success') || pathname.includes('/payment-failed')) {
-      console.log('✅ Allowing access to payment result page');
+      debugLog('✅ Allowing access to payment result page');
       return response;
     }
 
@@ -373,7 +380,7 @@ export default clerkMiddleware(async (auth, req) => {
         return response;
       }
       if (!userId) {
-        console.log('🔄 Non-signed user accessing checkout, redirecting to auth');
+        debugLog('🔄 Non-signed user accessing checkout, redirecting to auth');
         const locale = pathname.startsWith('/tr') ? 'tr' : 'en';
         const fullUrl = pathname + (req.nextUrl.search ? req.nextUrl.search : '');
         const signInUrl = `/${locale}/login?tab=signin&redirect=${encodeURIComponent(fullUrl)}`;
@@ -385,12 +392,12 @@ export default clerkMiddleware(async (auth, req) => {
   // Special handling for auth flow routes (verify-email, complete-profile)
   if (isAuthFlowRoute(req)) {
     if (userId && pathname.includes('/complete-profile')) {
-      console.log('✅ Allowing access to complete-profile for signed-in user');
+      debugLog('✅ Allowing access to complete-profile for signed-in user');
       return response;
     }
 
     if (pathname.includes('/verify-email')) {
-      console.log('✅ Allowing access to verify-email');
+      debugLog('✅ Allowing access to verify-email');
       return response;
     }
 
@@ -404,18 +411,18 @@ export default clerkMiddleware(async (auth, req) => {
       pathname.includes('/verify-email') ||
       pathname.includes('/sso-callback')
     ) {
-      console.log('✅ Allowing signed-in user to access auth flow routes');
+      debugLog('✅ Allowing signed-in user to access auth flow routes');
       return response;
     }
 
-    console.log('🔄 Signed in user accessing auth route, redirecting to homepage');
+    debugLog('🔄 Signed in user accessing auth route, redirecting to homepage');
     const locale = pathname.startsWith('/tr') ? 'tr' : 'en';
     return NextResponse.redirect(new URL(`/${locale}`, req.url));
   }
 
   // If user is not signed in and trying to access protected routes, redirect to auth
   if (!userId && isProtectedRoute(req)) {
-    console.log('🔄 Non-signed user accessing protected route, redirecting to auth');
+    debugLog('🔄 Non-signed user accessing protected route, redirecting to auth');
     const locale = pathname.startsWith('/tr') ? 'tr' : 'en';
     // Include full URL with query parameters in the redirect
     const fullUrl = pathname + (req.nextUrl.search ? req.nextUrl.search : '');
@@ -425,16 +432,12 @@ export default clerkMiddleware(async (auth, req) => {
 
   // Public routes and auth routes are allowed
   if (isPublicRoute(req) || isAuthRoute(req)) {
-    if (process.env.NODE_ENV === 'development') {
-      console.log('✅ Allowing access to public/auth route');
-    }
+    debugLog('✅ Allowing access to public/auth route');
     return response;
   }
 
   // For any other routes, continue without auth requirement
-  if (process.env.NODE_ENV === 'development') {
-    console.log('✅ Allowing access to other route');
-  }
+  debugLog('✅ Allowing access to other route');
   return response;
 });
 
