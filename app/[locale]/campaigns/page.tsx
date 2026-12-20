@@ -676,7 +676,7 @@ export default function CampaignsPage() {
   const shareReferralCode = () => {
     if (!referralCode) return;
     const shareText = `Referans kodumu kullanın: ${referralCode} - ${locale === 'tr' ? 'MyUNI kurslarında %15 indirim kazanın!' : 'Get 15% discount on MyUNI courses!'}`;
-    const shareUrl = `https://myunilab.net/${locale}/kurs?ref=${referralCode}`;
+    const shareUrl = `https://www.myunilab.net/${locale}/kurs?ref=${referralCode}`;
     if (navigator.share) {
       navigator.share({
         title: 'MyUNI Referans Kodum',

@@ -21,9 +21,9 @@ export async function generateMetadata({
   const { locale, slug } = resolvedParams;
   
   const eventType = locale === 'tr' ? 'etkinlik' : 'event';
-  const canonicalUrl = `https://myunilab.net/${locale}/${eventType}/${slug}`;
-  const trPath = `https://myunilab.net/tr/etkinlik/${slug}`;
-  const enPath = `https://myunilab.net/en/event/${slug}`;
+  const canonicalUrl = `https://www.myunilab.net/${locale}/${eventType}/${slug}`;
+  const trPath = `https://www.myunilab.net/tr/etkinlik/${slug}`;
+  const enPath = `https://www.myunilab.net/en/event/${slug}`;
 
   // Etkinlik bilgilerini al
   let eventData = null;
@@ -305,8 +305,8 @@ export async function generateMetadata({
         "organizer": {
           "@type": "EducationalOrganization",
           "name": eventOrganizer || "MyUNI",
-          "url": "https://myunilab.net",
-          "logo": "https://myunilab.net/logo.png",
+          "url": "https://www.myunilab.net",
+          "logo": "https://www.myunilab.net/logo.png",
           "sameAs": [
             "https://x.com/myuniturkiye",
             "https://linkedin.com/company/myuniturkiye",

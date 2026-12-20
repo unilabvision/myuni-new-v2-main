@@ -8,10 +8,10 @@ export const metadata: Metadata = {
   title: 'Üyelik Paketleri | MyUNI',
   description: 'MyUNI süreli üyelik paketlerini, fiyatlarını ve dahil edilen hizmetleri inceleyin.',
   alternates: {
-    canonical: 'https://myunilab.net/tr/uyelik',
+    canonical: 'https://www.myunilab.net/tr/uyelik',
     languages: {
-      tr: 'https://myunilab.net/tr/uyelik',
-      en: 'https://myunilab.net/en/membership',
+      tr: 'https://www.myunilab.net/tr/uyelik',
+      en: 'https://www.myunilab.net/en/membership',
     },
   },
 };

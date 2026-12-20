@@ -8,10 +8,10 @@ export const metadata: Metadata = {
   title: 'Membership Plans | MyUNI',
   description: 'Explore MyUNI fixed-term membership plans, pricing and included services.',
   alternates: {
-    canonical: 'https://myunilab.net/en/membership',
+    canonical: 'https://www.myunilab.net/en/membership',
     languages: {
-      tr: 'https://myunilab.net/tr/uyelik',
-      en: 'https://myunilab.net/en/membership',
+      tr: 'https://www.myunilab.net/tr/uyelik',
+      en: 'https://www.myunilab.net/en/membership',
     },
   },
 };

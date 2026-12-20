@@ -414,17 +414,17 @@ export async function generateMetadata({
     myuni_platform: {
       tr: {
         siteName: 'MyUNI Eğitim Platformu Blog',
-        baseUrl: 'https://myunilab.net',
+        baseUrl: 'https://www.myunilab.net',
         author: 'MyUNI Eğitim Platformu',
         publisherName: 'MyUNI',
-        publisherLogo: 'https://myunilab.net/logo.png'
+        publisherLogo: 'https://www.myunilab.net/logo.png'
       },
       en: {
         siteName: 'MyUNI Education Platform Blog',
-        baseUrl: 'https://myunilab.net',
+        baseUrl: 'https://www.myunilab.net',
         author: 'MyUNI Education Platform',
         publisherName: 'MyUNI',
-        publisherLogo: 'https://myunilab.net/logo.png'
+        publisherLogo: 'https://www.myunilab.net/logo.png'
       }
     },
     unilab_vision: {
@@ -485,7 +485,7 @@ export async function generateMetadata({
 
   // Fallback image
   const fallbackImage = currentSite === 'myuni_platform' 
-    ? 'https://myunilab.net/og-blog-default.jpg'
+    ? 'https://www.myunilab.net/og-blog-default.jpg'
     : 'https://unilabvision.com/og-blog-default.jpg';
 
   return {

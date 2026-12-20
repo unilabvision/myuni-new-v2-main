@@ -141,7 +141,7 @@ User-agent: *
 Disallow: /
 
 # This is a development/staging environment
-# Please visit our production site: https://myunilab.net
+# Please visit our production site: https://www.myunilab.net
 
 Sitemap: ${baseUrl}/sitemap.xml`;
     }

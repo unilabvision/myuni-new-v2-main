@@ -92,7 +92,7 @@ export default function CollectionDetailPage({
 
   const handleShare = async () => {
     // URL'yi dinamik veya canlı adresten bağımsız doğrudan ana domaine bağlarız
-    const shareUrl = `https://myunilab.net/${locale}/collection/${product?.slug}`;
+    const shareUrl = `https://www.myunilab.net/${locale}/collection/${product?.slug}`;
     
     if (navigator.share) {
       try {

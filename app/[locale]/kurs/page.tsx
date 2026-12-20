@@ -17,9 +17,9 @@ export async function generateMetadata({
   const locale = resolvedParams.locale || 'tr';
   
   const courseType = locale === 'tr' ? 'kurs' : 'course';
-  const canonicalUrl = `https://myunilab.net/${locale}/${courseType}`;
-  const trPath = `https://myunilab.net/tr/kurs`;
-  const enPath = `https://myunilab.net/en/course`;
+  const canonicalUrl = `https://www.myunilab.net/${locale}/${courseType}`;
+  const trPath = `https://www.myunilab.net/tr/kurs`;
+  const enPath = `https://www.myunilab.net/en/course`;
 
   return {
     title: locale === 'tr'
@@ -75,7 +75,7 @@ export async function generateMetadata({
       siteName: "MyUNI Eğitim Platformu",
       images: [
         {
-          url: "https://myunilab.net/og-courses.jpg",
+          url: "https://www.myunilab.net/og-courses.jpg",
           width: 1200,
           height: 630,
           alt: locale === 'tr' ? "MyUNI Kurslar Sayfası" : "MyUNI Courses Page",
@@ -92,7 +92,7 @@ export async function generateMetadata({
       description: locale === 'tr'
         ? "Uzman eğitmenlerle kariyerinizi ilerletin. Online, canlı ve hibrit eğitim seçenekleri."
         : "Advance your career with expert instructors. Online, live and hybrid education options.",
-      images: ["https://myunilab.net/twitter-courses.jpg"],
+      images: ["https://www.myunilab.net/twitter-courses.jpg"],
     },
     other: {
       "script:ld+json": JSON.stringify({
@@ -106,8 +106,8 @@ export async function generateMetadata({
         "provider": {
           "@type": "EducationalOrganization",
           "name": "MyUNI",
-          "url": "https://myunilab.net",
-          "logo": "https://myunilab.net/logo.png",
+          "url": "https://www.myunilab.net",
+          "logo": "https://www.myunilab.net/logo.png",
           "sameAs": [
             "https://x.com/myuniturkiye",
             "https://linkedin.com/company/myuniturkiye",
