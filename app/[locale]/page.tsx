@@ -184,7 +184,7 @@ export async function generateMetadata({ params }: HomePageProps) {
         url: canonicalUrl,
         logo: {
           '@type': 'ImageObject',
-          url: `${baseUrl}/logo.png`,
+          url: `${baseUrl}/myuni-logo.png`,
         },
         description: content.description,
         sameAs: [

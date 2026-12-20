@@ -143,7 +143,7 @@ export async function generateMetadata({
             name: 'MyUNI',
             alternateName: ['MyUNI Lab', 'myunilab.net'],
             url: 'https://www.myunilab.net',
-            logo: 'https://www.myunilab.net/logo.png',
+            logo: 'https://www.myunilab.net/myuni-logo.png',
           },
           {
             '@type': 'CollectionPage',

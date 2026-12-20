@@ -152,7 +152,7 @@ export async function generateMetadata({
               '@id': 'https://www.myunilab.net/#organization',
               name: 'MyUNI',
               url: 'https://www.myunilab.net',
-              logo: 'https://www.myunilab.net/logo.png',
+              logo: 'https://www.myunilab.net/myuni-logo.png',
               sameAs: [
                 'https://x.com/myuniturkiye',
                 'https://linkedin.com/company/myuniturkiye',
