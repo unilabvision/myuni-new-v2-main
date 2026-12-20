@@ -4,6 +4,16 @@ import { notFound } from 'next/navigation';
 import EventDetailPage from '../../../components/pages/event/[slug]/page';
 import { getEventBySlug, mapEventTypeToLocale } from '../../../../lib/eventService';
 
+// Public page: rendered on first request, then served from the CDN and
+// refreshed in the background every 5 minutes (ISR). An empty
+// generateStaticParams is what makes a dynamic [slug] route cacheable;
+// `revalidate` alone is not enough. Must stay a literal for Next.js.
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
+}
+
 interface EventDetailProps {
   params: Promise<{
     locale: string;

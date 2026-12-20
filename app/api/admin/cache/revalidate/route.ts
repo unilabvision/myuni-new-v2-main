@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'crypto';
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/adminAuth';
 import { PUBLIC_CACHE_TAGS, PublicCacheResource } from '@/lib/publicCache';
@@ -37,6 +37,16 @@ function hasValidWebhookSecret(request: NextRequest): boolean {
   });
 }
 
+// Pages that render this data are cached on the CDN (ISR, revalidate = 300).
+// Refresh them together with the data so an admin change shows up right away
+// instead of after the next 5-minute window.
+const PAGE_ROUTES: Partial<Record<PublicCacheResource, string[]>> = {
+  courses: ['/[locale]/kurs', '/[locale]/course', '/[locale]/kurs/[slug]', '/[locale]/course/[slug]'],
+  courseRatings: ['/[locale]/kurs/[slug]', '/[locale]/course/[slug]'],
+  events: ['/[locale]/etkinlik', '/[locale]/event', '/[locale]/etkinlik/[slug]', '/[locale]/event/[slug]'],
+  packages: ['/[locale]/paket', '/[locale]/package', '/[locale]/paket/[slug]', '/[locale]/package/[slug]'],
+};
+
 function getValidResources(resources: PublicCacheResource[] | undefined) {
   if (!Array.isArray(resources)) return [];
   return [...new Set(resources)].filter((resource) => resource in PUBLIC_CACHE_TAGS);
@@ -59,6 +69,8 @@ export async function POST(request: NextRequest) {
   }
 
   resources.forEach((resource) => revalidateTag(PUBLIC_CACHE_TAGS[resource]));
+  const pageRoutes = new Set(resources.flatMap((resource) => PAGE_ROUTES[resource] ?? []));
+  pageRoutes.forEach((route) => revalidatePath(route, 'page'));
 
   return NextResponse.json({
     success: true,
