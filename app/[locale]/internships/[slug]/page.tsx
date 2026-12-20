@@ -12,6 +12,11 @@ import {
 } from '@/lib/unilabVolunteer';
 
 export const revalidate = 300;
+// With revalidate above: an empty generateStaticParams lets this dynamic
+// route be cached on first request (ISR) instead of rendering every time.
+export function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;

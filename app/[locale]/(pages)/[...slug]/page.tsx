@@ -7,6 +7,16 @@ import { default as contactContentModule } from '@/app/components/pages/contact/
 import { getUnilabBlogContent } from '@/app/services/unilabBlogService';
 import { resolvePublicBaseUrl } from '@/lib/publicBaseUrl';
 
+// Public page: rendered on first request, then served from the CDN and
+// refreshed in the background every 5 minutes (ISR). An empty
+// generateStaticParams is what makes a dynamic [slug] route cacheable;
+// `revalidate` alone is not enough. Must stay a literal for Next.js.
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return [];
+}
+
 // Define the interface for the page props
 interface PageParams {
   locale: string;

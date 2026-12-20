@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import EventListPage from '../../components/pages/event/EventListPage';
 import { getPublicEventsForSite } from '@/lib/events/getPublicEvents';
 
-export const dynamic = 'force-dynamic';
+// Public listing: cached on the CDN and refreshed every 5 minutes (ISR),
+// like the course and package listings.
+export const revalidate = 300;
 
 interface EventsPageProps {
   params: Promise<{
