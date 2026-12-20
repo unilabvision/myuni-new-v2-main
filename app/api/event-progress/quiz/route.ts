@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { saveEventQuizResult } from '@/lib/eventProgressService';
+import { isCompletionLockedBySecretKey } from '@/lib/eventContentAccess';
 
 /**
  * POST /api/event-progress/quiz
@@ -23,6 +24,10 @@ export async function POST(request: NextRequest) {
         { success: false, error: 'sectionId, quickId, and score are required' },
         { status: 400 }
       );
+    }
+
+    if (score >= 70 && (await isCompletionLockedBySecretKey(userId, sectionId))) {
+      return NextResponse.json({ success: false, error: 'secret_key_required' }, { status: 403 });
     }
 
     const data = await saveEventQuizResult(userId, sectionId, quickId, score);
