@@ -116,6 +116,11 @@ const nextConfig = {
         destination: '/api/robots.txt',
       },
       {
+        // Without this, /sitemap.xml falls through to [locale] and renders HTML.
+        source: '/sitemap.xml',
+        destination: '/api/sitemap.xml',
+      },
+      {
         source: '/course-preview/cmcaldohq3boy08mp05g80e0j',
         destination: '/tr/kurs/crispr-cas9-teknolojisi-genomik-duzenleme-egitimi',
       },

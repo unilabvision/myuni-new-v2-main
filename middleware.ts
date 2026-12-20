@@ -138,8 +138,12 @@ const isProtectedRoute = createRouteMatcher([
   '/en/dashboard(.*)', // Dashboard requires auth
   '/tr/profile(.*)', // User profile pages
   '/en/profile(.*)', // User profile pages
-  '/tr/member(.*)', // Member pages
-  '/en/member(.*)', // Member pages
+  // Exact segment match: '/en/member(.*)' also matched '/en/membership'
+  // and sent logged-out visitors of the public plans page to login.
+  '/tr/member', // Member pages
+  '/tr/member/(.*)', // Member pages
+  '/en/member', // Member pages
+  '/en/member/(.*)', // Member pages
   '/tr/checkout(.*)', // Checkout requires auth
   '/en/checkout(.*)', // Checkout requires auth
 ]);
@@ -348,19 +352,8 @@ export default clerkMiddleware(async (auth, req) => {
     });
   }
 
-  // Handle robots.txt - allow indexing in production
-  if (pathname === '/robots.txt') {
-    const robotsTxt = process.env.NODE_ENV === 'production'
-      ? `User-agent: *\nAllow: /\nSitemap: ${process.env.NEXT_PUBLIC_SITE_URL}/sitemap.xml`
-      : `User-agent: *\nDisallow: /`;
-
-    return new NextResponse(robotsTxt, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/plain',
-      },
-    });
-  }
+  // robots.txt and sitemap.xml are served via next.config.ts rewrites
+  // (/api/robots.txt, /api/sitemap.xml); do not intercept them here.
 
   // Check for valid route first
   if (!isValidRoute(req)) {

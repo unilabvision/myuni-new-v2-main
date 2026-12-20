@@ -22,7 +22,7 @@ User-agent: *
 Allow: /
 
 # Sitemap locations
-Sitemap: ${baseUrl}/api/sitemap.xml
+Sitemap: ${baseUrl}/sitemap.xml
 
 # --- AI / Generative Engine crawlers (GEO) ---
 User-agent: GPTBot
@@ -143,7 +143,7 @@ Disallow: /
 # This is a development/staging environment
 # Please visit our production site: https://myunilab.net
 
-Sitemap: ${baseUrl}/api/sitemap.xml`;
+Sitemap: ${baseUrl}/sitemap.xml`;
     }
 
     return new NextResponse(robotsContent, {
@@ -164,7 +164,7 @@ Allow: /
 Allow: /llms.txt
 Allow: /llms-full.txt
 
-Sitemap: https://myunilab.net/api/sitemap.xml`;
+Sitemap: https://www.myunilab.net/sitemap.xml`;
     
     return new NextResponse(fallbackContent, {
       status: 200,
