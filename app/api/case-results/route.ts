@@ -6,7 +6,7 @@ import { currentUser } from '@clerk/nextjs/server';
  * GET: Kullanıcının case result sonuçlarını getir
  * Email eşleştirmesi yapıldıktan sonra kullanıcı dashboard'da sonuçlarını görebilir
  */
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
     const user = await currentUser();
     

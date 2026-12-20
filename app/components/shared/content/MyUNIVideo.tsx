@@ -204,7 +204,7 @@ export function MyUNIVideo({
       setLoading(true);
       setError(null);
 
-      const { videosTable, contentIdField } = getTableNames();
+      const { videosTable } = getTableNames();
 
       if (type === 'course') {
         // Course video query

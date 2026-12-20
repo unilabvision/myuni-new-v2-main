@@ -34,7 +34,7 @@ export default function CollectionViewPage({
 
   const [product, setProduct] = useState<ProductBasic | null>(null);
   const [loading, setLoading] = useState(true);
-  const [authorized, setAuthorized] = useState(false);
+  const [, setAuthorized] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Güvenlik Korumaları (Katman 1)

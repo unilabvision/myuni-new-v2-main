@@ -4,7 +4,7 @@ import React, { useEffect, useState, use } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, BookOpen, FileText, Tag, ShoppingBag, Eye, Share2, Info } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileText, Tag, ShoppingBag, Eye, Info } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import AddToCartButton from '@/app/components/cart/AddToCartButton';
 
@@ -84,31 +84,11 @@ export default function CollectionDetailPage({
   const router = useRouter();
   const [product, setProduct] = useState<DigitalProduct | null>(null);
   const [loading, setLoading] = useState(true);
-  const [copiedMobile, setCopiedMobile] = useState(false);
   const [hasPurchased, setHasPurchased] = useState(false);
   const [checkingPurchase, setCheckingPurchase] = useState(true);
 
   const t = texts[locale as keyof typeof texts] || texts.tr;
 
-  const handleShare = async () => {
-    // URL'yi dinamik veya canlı adresten bağımsız doğrudan ana domaine bağlarız
-    const shareUrl = `https://www.myunilab.net/${locale}/collection/${product?.slug}`;
-    
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: product?.title,
-          url: shareUrl
-        });
-      } catch (error) {
-        console.error('Failed to share:', error);
-      }
-    } else {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopiedMobile(true);
-      setTimeout(() => setCopiedMobile(false), 2000);
-    }
-  };
 
   // Ürünü ve satın alım durumunu tek seferde yükle
   useEffect(() => {

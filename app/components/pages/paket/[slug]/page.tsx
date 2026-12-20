@@ -8,7 +8,7 @@ import { mapLevelToLocale } from '../../../../../lib/courseService';
 import CourseHeroSection from './components/CourseHeroSection';
 import CourseMainContent from './components/CourseMainContent';
 import CourseSidebar from './components/CourseSidebar';
-import CourseSections from './components/CourseSections';
+import CourseSections, { type PackageIncludedCourse } from './components/CourseSections';
 import CourseFeatures from './components/CourseFeatures';
 import CourseCertificate from './components/CourseCertificate';
 
@@ -64,7 +64,7 @@ interface Course {
   shopier_product_id?: string | null;
   /** Shopier satın alma sayfası URL (Shopier'da satın al butonu) */
   shopier_product_url?: string | null;
-  included_courses?: any[];
+  included_courses?: PackageIncludedCourse[];
   [key: string]: unknown;
 }
 
@@ -113,40 +113,6 @@ interface APISection {
   [key: string]: unknown;
 }
 
-interface APICourseResponse {
-  id: unknown;
-  slug: unknown;
-  name: unknown;
-  title: unknown;
-  description: unknown;
-  price: unknown;
-  originalPrice: unknown;
-  original_price: unknown;
-  early_bird_price?: unknown;
-  early_bird_deadline?: unknown;
-  duration: unknown;
-  level: unknown;
-  students: unknown;
-  rating: unknown;
-  instructor: unknown;
-  instructor_name: unknown;
-  course_type?: unknown;
-  sections?: APISection[];
-  live_start_date?: unknown;
-  live_end_date?: unknown;
-  registration_deadline?: unknown;
-  is_registration_open?: unknown;
-  session_count?: unknown;
-  session_duration_minutes?: unknown;
-  max_participants?: unknown;
-  learning_outcomes?: unknown[];
-  banner_url?: unknown;
-  thumbnail_url?: unknown;
-  shopier_product_id?: unknown;
-  shopier_product_url?: unknown;
-  included_courses?: any[];
-  [key: string]: unknown;
-}
 
 // Course Type Indicator Component
 const CourseTypeIndicator = ({ courseType, size = 'md' }: {
@@ -296,7 +262,7 @@ export default function PackageDetailPage({ params }: CourseDetailPageProps) {
       if (!response.ok || !payload.success) {
         throw new Error(payload.error || 'Package not found');
       }
-      const courseData: any = payload.package;
+      const courseData: Record<string, unknown> | null = payload.package;
 
       console.log('🔍 PACKAGE DETAIL PAGE - Raw API Response:', courseData);
 
@@ -339,9 +305,9 @@ export default function PackageDetailPage({ params }: CourseDetailPageProps) {
         thumbnail_url: courseData.thumbnail_url ? String(courseData.thumbnail_url) : undefined,
         shopier_product_id: courseData.shopier_product_id ? String(courseData.shopier_product_id) : undefined,
         shopier_product_url: courseData.shopier_product_url ? String(courseData.shopier_product_url) : undefined,
-        included_courses: Array.isArray(courseData.included_courses) ? courseData.included_courses : [],
+        included_courses: Array.isArray(courseData.included_courses) ? (courseData.included_courses as PackageIncludedCourse[]) : [],
         // Transform sections with proper defaults for required fields
-        sections: courseData.sections?.map((section: APISection, index: number) => ({
+        sections: (courseData.sections as APISection[] | undefined)?.map((section: APISection, index: number) => ({
           id: String(section.id || ''),
           title: String(section.title || section.name || ''),
           order_index: Number(section.order_index ?? section.order ?? index),

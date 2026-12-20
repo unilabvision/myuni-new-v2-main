@@ -72,7 +72,7 @@ const VideoPreviewModal: React.FC<VideoPreviewModalProps> = ({
   const [isPreviewLimitReached, setIsPreviewLimitReached] = useState(false);
   const [showPurchaseOverlay, setShowPurchaseOverlay] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
-  const [checkingEnrollment, setCheckingEnrollment] = useState(true);
+  const [, setCheckingEnrollment] = useState(true);
 
   const PREVIEW_LIMIT_SECONDS = 60; // 1 dakika
   const iframeRef = useRef<HTMLIFrameElement>(null);

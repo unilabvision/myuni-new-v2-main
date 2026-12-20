@@ -5,24 +5,7 @@ import { useUser } from '@clerk/nextjs';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { 
-  Gift, 
-  UserPlus, 
-  Award, 
-  Copy, 
-  Share2, 
-  Clock,
-  ChevronDown,
-  ChevronUp,
-  Calendar,
-  Tag,
-  ArrowRight,
-  Percent,
-  Star,
-  Users,
-  Info,
-  X
-} from 'lucide-react';
+import { Gift, UserPlus, Award, Copy, Share2, Clock, ChevronDown, ArrowRight, Users, Info, X } from 'lucide-react';
 import PageLayout from '@/app/components/layout/PageLayout';
 
 const IDENTITY_STORAGE_BASE_URL =
@@ -60,7 +43,7 @@ function stripMarkdown(input: string | null | undefined, maxLength: number = 120
 
 interface CampaignGridProps {
   campaigns: Campaign[];
-  texts: any;
+  texts: (typeof texts)[keyof typeof texts];
   copyCampaignCode: (code: string) => void;
   locale: string;
 }
@@ -565,8 +548,8 @@ export default function CampaignsPage() {
   const [campaignsLoading, setCampaignsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [activeFilter, setActiveFilter] = useState<string>('all');
-  const [showFeaturedOnly, setShowFeaturedOnly] = useState(false);
+  const [activeFilter] = useState<string>('all');
+  const [showFeaturedOnly] = useState(false);
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [referralStats, setReferralStats] = useState<ReferralStats>({
     totalReferrals: 0,
@@ -576,7 +559,7 @@ export default function CampaignsPage() {
   });
   const [rewardCodes, setRewardCodes] = useState<RewardCode[]>([]);
   const [referralLoading, setReferralLoading] = useState(false);
-  const [copySuccess, setCopySuccess] = useState(false);
+  const [, setCopySuccess] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [referralExpanded, setReferralExpanded] = useState(true);
   const [rewardCodesExpanded, setRewardCodesExpanded] = useState(true);
@@ -603,7 +586,7 @@ export default function CampaignsPage() {
       } else {
         setError(data.error || 'Failed to load campaigns');
       }
-    } catch (error) {
+    } catch {
       setError('Failed to load campaigns');
     } finally {
       setCampaignsLoading(false);
@@ -633,7 +616,7 @@ export default function CampaignsPage() {
       if (rewardsData.success) {
         setRewardCodes(rewardsData.data);
       }
-    } catch (error) {
+    } catch {
     } finally {
       setReferralLoading(false);
     }
@@ -655,7 +638,7 @@ export default function CampaignsPage() {
       } else {
         showToast(t.referral.messages.createError + ': ' + data.error, 'error');
       }
-    } catch (error) {
+    } catch {
       showToast(t.referral.messages.createError, 'error');
     } finally {
       setReferralLoading(false);
@@ -669,7 +652,7 @@ export default function CampaignsPage() {
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
       showToast(t.referral.messages.codeCopied, 'success');
-    } catch (error) {
+    } catch {
     }
   };
 
@@ -709,24 +692,10 @@ export default function CampaignsPage() {
     try {
       await navigator.clipboard.writeText(code);
       showToast(locale === 'tr' ? 'Kopyalandı!' : 'Copied!', 'success');
-    } catch (error) {
+    } catch {
     }
   };
 
-  const getCampaignTypeIcon = (type: string) => {
-    switch (type) {
-      case 'discount':
-        return <Percent className="w-4 h-4" />;
-      case 'special':
-        return <Star className="w-4 h-4" />;
-      case 'event':
-        return <Calendar className="w-4 h-4" />;
-      case 'bundle':
-        return <Gift className="w-4 h-4" />;
-      default:
-        return <Tag className="w-4 h-4" />;
-    }
-  };
 
   useEffect(() => {
     fetchCampaigns();

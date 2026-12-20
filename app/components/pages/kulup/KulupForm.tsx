@@ -40,16 +40,6 @@ interface FormData {
   [key: string]: string | boolean;
 }
 
-// Icon mapping for field types
-const getFieldIcon = (fieldType: string) => {
-  switch (fieldType) {
-    case 'email': return Mail;
-    case 'tel': return Phone;
-    case 'textarea': return MessageSquare;
-    case 'checkbox': return CheckCircle;
-    default: return User;
-  }
-};
 
 export default function KulupForm({ locale = 'tr' }: KulupFormProps) {
   const [formConfig, setFormConfig] = useState<FormConfig | null>(null);

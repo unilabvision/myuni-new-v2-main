@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Zap, Gamepad2, Target, Brain, CheckCircle, XCircle, Clock, Trophy, Award, Users, Calendar } from 'lucide-react';
+import { Zap, Gamepad2, Target, Brain, CheckCircle, XCircle, Clock, Trophy, Award } from 'lucide-react';
 import { getLessonContent, saveQuizResult, getLatestQuizResult } from '../../../../lib/courseService';
 import { getEventLessonContent, saveEventQuizResult, getLatestEventQuizResult } from '../../../../lib/eventService';
 

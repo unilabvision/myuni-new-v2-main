@@ -8,6 +8,14 @@ import Image from 'next/image';
 import { Eye, EyeOff, AlertCircle, Loader2, CheckCircle } from 'lucide-react';
 import { FcGoogle } from 'react-icons/fc';
 
+type ClerkSignIn = NonNullable<ReturnType<typeof useSignIn>['signIn']>;
+// Clerk's types leave email_code out of the second-factor params, but the API
+// accepts it (Device Trust / email MFA). Widen only those two methods.
+type SignInWithEmailSecondFactor = ClerkSignIn & {
+  prepareSecondFactor(params: { strategy: 'email_code'; emailAddressId: string }): Promise<ClerkSignIn>;
+  attemptSecondFactor(params: { strategy: string; code: string }): Promise<ClerkSignIn>;
+};
+
 // Next.js sayfa props interface'i - Promise olarak tanımlandı
 interface AuthPageProps {
   params: Promise<{
@@ -759,7 +767,7 @@ const translations: TranslationsType = useMemo(
         if (emailCodeFactor?.emailAddressId) {
           // Clerk Device Trust / email MFA: tipler bazen email_code'u prepareSecondFactor'da
           // eksik bırakıyor; runtime destekliyor (Clerk docs).
-          await (signIn as any).prepareSecondFactor({
+          await (signIn as SignInWithEmailSecondFactor).prepareSecondFactor({
             strategy: 'email_code',
             emailAddressId: emailCodeFactor.emailAddressId,
           });
@@ -839,10 +847,10 @@ const translations: TranslationsType = useMemo(
             (result.status as string) === 'needs_client_trust'
           ) {
             setSecondFactorCode('');
-            await prepareSecondFactorCode(result as any, email.trim());
+            await prepareSecondFactorCode(result as unknown as Parameters<typeof prepareSecondFactorCode>[0], email.trim());
             setError('');
           } else {
-            console.error('SignIn incomplete:', JSON.stringify({ status: result.status, firstFactorVerification: result.firstFactorVerification, secondFactorVerification: (result as any).secondFactorVerification, identifier: (result as any).identifier }));
+            console.error('SignIn incomplete:', JSON.stringify({ status: result.status, firstFactorVerification: result.firstFactorVerification, secondFactorVerification: result.secondFactorVerification, identifier: result.identifier }));
             setError(`${t.signin.errorGeneral} (status: ${result.status})`);
           }
         } catch (err: unknown) {
@@ -865,7 +873,7 @@ const translations: TranslationsType = useMemo(
           setError('');
 
           if (secondFactor.strategy === 'email_code' && secondFactor.emailAddressId) {
-            await (signIn as any).prepareSecondFactor({
+            await (signIn as SignInWithEmailSecondFactor).prepareSecondFactor({
               strategy: 'email_code',
               emailAddressId: secondFactor.emailAddressId,
             });
@@ -904,7 +912,7 @@ const translations: TranslationsType = useMemo(
           setError('');
 
           const strategy = secondFactor.strategy;
-          const attempt = await (signIn as any).attemptSecondFactor({
+          const attempt = await (signIn as SignInWithEmailSecondFactor).attemptSecondFactor({
             strategy,
             code: secondFactorCode,
           });

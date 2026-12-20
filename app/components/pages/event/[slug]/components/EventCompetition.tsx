@@ -23,7 +23,6 @@ interface EventCompetitionProps {
 }
 
 export const EventCompetition: React.FC<EventCompetitionProps> = ({
-  competitionId,
   title,
   durationMinutes,
   questions,
@@ -235,8 +234,14 @@ export const EventCompetitionContainer: React.FC<{
   eventId: string;
   userId: string;
   onComplete: () => void;
-}> = ({ lessonId, eventId, userId, onComplete }) => {
-  const [competition, setCompetition] = useState<any>(null);
+}> = ({ lessonId, userId, onComplete }) => {
+  // Shape returned by /api/event-competitions; questions is checked with Array.isArray below.
+  const [competition, setCompetition] = useState<{
+    id: string;
+    title: string;
+    duration_minutes?: number | null;
+    questions?: CompetitionQuestion[] | null;
+  } | null>(null);
   const [hasCompleted, setHasCompleted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -264,8 +269,8 @@ export const EventCompetitionContainer: React.FC<{
         if (json.hasCompleted) {
           setHasCompleted(true);
         }
-      } catch (err: any) {
-        setError('Sistem hatası: ' + err.message);
+      } catch (err) {
+        setError('Sistem hatası: ' + (err instanceof Error ? err.message : String(err)));
       } finally {
         setLoading(false);
       }

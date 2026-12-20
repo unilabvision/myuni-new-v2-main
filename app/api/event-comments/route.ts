@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin';
 import { sendCommentNotifications } from '../../_services/commentNotificationService';

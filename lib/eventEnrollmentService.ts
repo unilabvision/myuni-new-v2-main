@@ -96,33 +96,42 @@ async function getEventAttendeeCount(eventId: string): Promise<number> {
   }
 }
 
+// Columns read from myuni_event_enrollments; welcome_shown is missing on the legacy schema.
+type EnrollmentStatusRow = {
+  id: string;
+  welcome_shown?: boolean | null;
+  attendance_status?: EventEnrollmentStatus['attendanceStatus'] | null;
+};
+
 // Kullanıcının etkinliğe kayıtlı olup olmadığını ve welcome'u görup görmediğini kontrol et
 export async function checkUserEventEnrollmentStatus(userId: string, eventId: string): Promise<EventEnrollmentStatus> {
   try {
     console.log('Checking event enrollment status for:', { userId, eventId });
 
     // First try including welcome_shown (new schema)
-    let { data, error } = await supabase
+    const first = await supabase
       .from('myuni_event_enrollments')
       .select('id, welcome_shown, attendance_status')
       .eq('user_id', userId)
       .eq('event_id', eventId)
       .single();
+    let data: EnrollmentStatusRow | null = first.data;
+    let error = first.error;
 
     // If the column doesn't exist, fallback to legacy schema (error code 42703: undefined_column)
-    if (error && (error as any).code === '42703') {
+    if (error && error.code === '42703') {
       const fallback = await supabase
         .from('myuni_event_enrollments')
         .select('id, attendance_status')
         .eq('user_id', userId)
         .eq('event_id', eventId)
         .single();
-      data = fallback.data as any;
-      error = fallback.error as any;
+      data = fallback.data;
+      error = fallback.error;
     }
 
     if (error) {
-      if ((error as any).code === 'PGRST116') {
+      if (error.code === 'PGRST116') {
         console.log('No event enrollment found');
         return { isEnrolled: false, welcomeShown: false };
       }
@@ -130,11 +139,12 @@ export async function checkUserEventEnrollmentStatus(userId: string, eventId: st
     }
 
     console.log('Event enrollment status found:', data);
+    const row = data;
     return {
       isEnrolled: true,
-      welcomeShown: (data as any).welcome_shown ?? false,
-      enrollmentId: (data as any).id,
-      attendanceStatus: (data as any).attendance_status
+      welcomeShown: row?.welcome_shown ?? false,
+      enrollmentId: row?.id,
+      attendanceStatus: row?.attendance_status ?? undefined
     };
 
   } catch (error) {
@@ -159,7 +169,7 @@ export async function markEventWelcomeAsShown(userId: string, eventId: string): 
       .single();
 
     if (checkError) {
-      if ((checkError as any).code === 'PGRST116') {
+      if (checkError.code === 'PGRST116') {
         console.error('No enrollment found for user and event');
         return false;
       }
@@ -173,7 +183,7 @@ export async function markEventWelcomeAsShown(userId: string, eventId: string): 
     }
 
     // If welcome_shown is already true, no need to update
-    if ((enrollment as any).welcome_shown === true) {
+    if ((enrollment as EnrollmentStatusRow).welcome_shown === true) {
       console.log('Welcome already marked as shown');
       return true;
     }
@@ -187,21 +197,21 @@ export async function markEventWelcomeAsShown(userId: string, eventId: string): 
 
     if (updateError) {
       // Check for specific error types
-      if ((updateError as any).code === '42703') {
+      if (updateError.code === '42703') {
         console.warn('welcome_shown column not found; treating as legacy schema - operation considered successful');
         return true;
       }
       
-      if ((updateError as any).code === '42501') {
+      if (updateError.code === '42501') {
         console.error('Permission denied when updating welcome_shown');
         return false;
       }
 
       console.error('Error updating welcome_shown:', {
-        code: (updateError as any).code,
+        code: updateError.code,
         message: updateError.message,
-        details: (updateError as any).details,
-        hint: (updateError as any).hint
+        details: updateError.details,
+        hint: updateError.hint
       });
       return false;
     }

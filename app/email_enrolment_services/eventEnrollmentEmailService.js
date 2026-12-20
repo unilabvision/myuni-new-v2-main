@@ -1,5 +1,6 @@
 // app/email_enrolment_services/eventEnrollmentEmailService.js
 import nodemailer from 'nodemailer';
+import { resolvePublicBaseUrl } from '../../lib/publicBaseUrl';
 
 // Send event enrollment confirmation email
 const sendEventEnrollmentEmail = async (userInfo, eventInfo, enrollmentInfo, locale = 'tr') => {
@@ -64,7 +65,6 @@ const sendEventEnrollmentEmail = async (userInfo, eventInfo, enrollmentInfo, loc
       ? 'Etkinlik kaydınız tamamlandı. Etkinlik detayları aşağıda yer almaktadır.'
       : 'Your event registration is complete. Event details are provided below.';
     
-    const { resolvePublicBaseUrl } = require('../../lib/publicBaseUrl');
     const baseUrl = resolvePublicBaseUrl();
     const eventUrl = `${baseUrl}/${locale}/etkinlik/${eventInfo.slug}`;
     const dashboardUrl = `${baseUrl}/${locale}/dashboard`;

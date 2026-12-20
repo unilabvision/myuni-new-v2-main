@@ -1,5 +1,6 @@
 // app/email_enrolment_services/kulupApplicationEmailService.js
 import nodemailer from 'nodemailer';
+import { resolvePublicBaseUrl } from '../../lib/publicBaseUrl';
 
 // Send club application confirmation email to club
 const sendClubApplicationConfirmationEmail = async (clubInfo, applicationData, locale = 'tr') => {
@@ -66,7 +67,6 @@ const sendClubApplicationConfirmationEmail = async (clubInfo, applicationData, l
       ? 'Başvurunuz değerlendirildikten sonra sizinle iletişime geçeceğiz.'
       : 'We will contact you after your application is evaluated.';
     
-    const { resolvePublicBaseUrl } = require('../../lib/publicBaseUrl');
     const baseUrl = resolvePublicBaseUrl();
     const contactEmail = 'info@myunilab.net';
     

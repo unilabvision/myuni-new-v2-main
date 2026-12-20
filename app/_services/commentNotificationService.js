@@ -1,9 +1,9 @@
 // app/_services/commentNotificationService.js - Comment Notification Service
 import nodemailer from 'nodemailer';
+import { resolvePublicBaseUrl } from '../../lib/publicBaseUrl';
 
 function getPublicSiteBase() {
   try {
-    const { resolvePublicBaseUrl } = require('../../lib/publicBaseUrl');
     return resolvePublicBaseUrl();
   } catch {
     const raw = String(process.env.NEXT_PUBLIC_BASE_URL || '')

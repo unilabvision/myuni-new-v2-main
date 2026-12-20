@@ -5,24 +5,7 @@ import { useUser } from '@clerk/nextjs';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { 
-  Gift, 
-  UserPlus, 
-  Award, 
-  Copy, 
-  Share2, 
-  Clock,
-  ChevronDown,
-  ChevronUp,
-  Calendar,
-  Tag,
-  ArrowRight,
-  Percent,
-  Star,
-  Users,
-  Info,
-  X
-} from 'lucide-react';
+import { Gift, UserPlus, Award, Copy, Share2, Clock, ChevronDown, ArrowRight, Users, Info, X } from 'lucide-react';
 import PageLayout from '@/app/components/layout/PageLayout';
 
 const IDENTITY_STORAGE_BASE_URL =
@@ -70,7 +53,7 @@ function stripMarkdown(input: string | null | undefined, maxLength: number = 120
 // Campaign Grid Component
 interface CampaignGridProps {
   campaigns: Campaign[];
-  texts: any;
+  texts: (typeof texts)[keyof typeof texts];
   copyCampaignCode: (code: string) => void;
   locale: string;
 }
@@ -606,8 +589,8 @@ export default function CampaignsPage() {
   
   // Campaign states
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [activeFilter, setActiveFilter] = useState<string>('all');
-  const [showFeaturedOnly, setShowFeaturedOnly] = useState(false);
+  const [activeFilter] = useState<string>('all');
+  const [showFeaturedOnly] = useState(false);
   
   // Referral system states
   const [referralCode, setReferralCode] = useState<string | null>(null);
@@ -619,7 +602,7 @@ export default function CampaignsPage() {
   });
   const [rewardCodes, setRewardCodes] = useState<RewardCode[]>([]);
   const [referralLoading, setReferralLoading] = useState(false);
-  const [copySuccess, setCopySuccess] = useState(false);
+  const [, setCopySuccess] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [referralExpanded, setReferralExpanded] = useState(true);
   const [rewardCodesExpanded, setRewardCodesExpanded] = useState(true);
@@ -793,21 +776,6 @@ export default function CampaignsPage() {
     }
   };
 
-  // Get campaign type icon
-  const getCampaignTypeIcon = (type: string) => {
-    switch (type) {
-      case 'discount':
-        return <Percent className="w-4 h-4" />;
-      case 'special':
-        return <Star className="w-4 h-4" />;
-      case 'event':
-        return <Calendar className="w-4 h-4" />;
-      case 'bundle':
-        return <Gift className="w-4 h-4" />;
-      default:
-        return <Tag className="w-4 h-4" />;
-    }
-  };
 
   // Load data on component mount
   useEffect(() => {
