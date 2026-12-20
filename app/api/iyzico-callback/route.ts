@@ -18,6 +18,7 @@ import {
 import { generatePaidEventCertificateForApplication } from '@/lib/certificateService';
 import { resolvePublicBaseUrl } from '@/lib/publicBaseUrl';
 import Iyzipay from 'iyzipay';
+import type { OrderCartItem } from '@/lib/orderRow';
 
 export async function POST(request: Request) {
     try {
@@ -44,13 +45,14 @@ export async function POST(request: Request) {
 
         let iyzipay;
         try {
-          const IyzipayClass = (Iyzipay as any).default || Iyzipay;
+          // iyzipay is CommonJS: depending on bundler interop the class may sit on .default.
+          const IyzipayClass = (Iyzipay as unknown as { default?: typeof Iyzipay }).default || Iyzipay;
           iyzipay = new IyzipayClass({
             apiKey: iyzicoApiKey,
             secretKey: iyzicoSecretKey,
             uri: iyzicoBaseUrl
           });
-        } catch (e: any) {
+        } catch (e) {
           console.error("Iyzipay initialization error:", e);
           return NextResponse.redirect(new URL('/tr/payment-failed?error=internal_error', baseUrl), 303);
         }
@@ -63,7 +65,7 @@ export async function POST(request: Request) {
             iyzipay.checkoutForm.retrieve({
                 locale: Iyzipay.LOCALE.TR,
                 token: token
-            }, async function (err: any, result: any) {
+            }, async function (err, result) {
               // The whole handler is wrapped in try/catch: it awaits ~200 lines
               // of DB/enrollment/email calls, and the Iyzico SDK invokes this
               // callback fire-and-forget (it never awaits/handles a rejected
@@ -126,7 +128,8 @@ export async function POST(request: Request) {
                     return;
                 }
                 
-                const orderId = result.basketId;
+                // A successful checkout always echoes the basketId we sent, which is our orderid.
+                const orderId = result.basketId as string;
 
                 // Fraud hold: don't deliver until Iyzico approves (fraudStatus === 1)
                 if (Number(result.fraudStatus) === 0) {
@@ -379,9 +382,10 @@ export async function POST(request: Request) {
                 const userId = order.custom_data?.userId || order.useremail;
                 const locale = order.custom_data?.locale || 'tr';
                 const isCartMode = order.custom_data?.cartMode === true;
-                const cartItems = order.custom_data?.cartItems || [];
+                const cartItems: OrderCartItem[] = order.custom_data?.cartItems || [];
                 const paidPriceNum = result.paidPrice
-                  ? parseFloat(result.paidPrice)
+                  // paidPrice may be a number; parseFloat stringifies its argument either way.
+                  ? parseFloat(result.paidPrice as string)
                   : Number(order.amount) || 0;
 
                 // Sanity floor: the gateway-reported paidPrice may legitimately be
@@ -429,7 +433,7 @@ export async function POST(request: Request) {
                       )
                     : buildOrderSnapshot(
                         cartItems.length > 0
-                          ? cartItems.map((item: any) => ({
+                          ? cartItems.map((item) => ({
                               ...item,
                               price: item.listPrice ?? item.price ?? 0,
                             }))

@@ -10,7 +10,8 @@ export function createIyzipayClient() {
     throw new Error('IYZICO_API_KEY / IYZICO_SECRET_KEY is not configured');
   }
 
-  const IyzipayClass = (Iyzipay as any).default || Iyzipay;
+  // iyzipay is CommonJS: depending on bundler interop the class may sit on .default.
+  const IyzipayClass = (Iyzipay as unknown as { default?: typeof Iyzipay }).default || Iyzipay;
   return new IyzipayClass({
     apiKey,
     secretKey,
@@ -48,7 +49,7 @@ export function retrieveCheckoutForm(
         token,
         ...(conversationId ? { conversationId } : {}),
       },
-      (err: any, result: any) => {
+      (err, result) => {
         if (err) {
           reject(err);
           return;
