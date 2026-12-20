@@ -1,6 +1,9 @@
 // app/api/sitemap.xml/route.js - Complete Sitemap With Blog Service
 import { NextResponse } from 'next/server';
 import { getAllCourses, getAllPackages } from '../../../lib/courseService';
+import { getAllEvents } from '../../../lib/eventService';
+import { getPublicMentorships } from '../../../lib/mentorshipService';
+import { getActiveOpportunities } from '../../../lib/opportunityService';
 import { resolvePublicBaseUrl } from '../../../lib/publicBaseUrl';
 // Blog service import - try different possible paths
 let getUnilabBlogPosts, getCurrentSite;
@@ -99,6 +102,56 @@ const STATIC_ROUTES = {
     changefreq: 'monthly'
   },
   
+  // Listing pages that were missing from the sitemap.
+  events: {
+    tr: 'etkinlik',
+    en: 'event',
+    priority: '0.8',
+    changefreq: 'daily'
+  },
+
+  membership: {
+    tr: 'uyelik',
+    en: 'membership',
+    priority: '0.8',
+    changefreq: 'weekly'
+  },
+
+  mentorship: {
+    tr: 'mentorluk',
+    en: 'mentorship',
+    priority: '0.7',
+    changefreq: 'weekly'
+  },
+
+  internships: {
+    tr: 'stajlar',
+    en: 'internships',
+    priority: '0.7',
+    changefreq: 'weekly'
+  },
+
+  campaigns: {
+    tr: 'kampanyalar',
+    en: 'campaigns',
+    priority: '0.6',
+    changefreq: 'weekly'
+  },
+
+  collection: {
+    tr: 'collection',
+    en: 'collection',
+    priority: '0.6',
+    changefreq: 'weekly'
+  },
+
+  faq: {
+    tr: 'sss',
+    en: 'sss',
+    priority: '0.5',
+    changefreq: 'monthly'
+  },
+
   privacy: {
     tr: 'gizlilik',
     en: 'privacy',
@@ -363,6 +416,64 @@ async function generatePackageRoutes(baseUrl) {
   return routes;
 }
 
+/**
+ * TR + EN entries for detail pages that share one slug across locales
+ * (events, mentorships, internships), each pointing at the other via hreflang.
+ * Items come from the same active-only queries the detail pages use, so every
+ * URL listed here renders instead of returning 404.
+ */
+function buildLocalizedDetailRoutes(baseUrl, items, { trPath, enPath, priority, changefreq }) {
+  const routes = [];
+  const seen = new Set();
+  items.forEach((item) => {
+    if (!item || !item.slug || seen.has(item.slug)) return;
+    seen.add(item.slug);
+    const trUrl = `${baseUrl}/tr/${trPath}/${item.slug}`;
+    const enUrl = `${baseUrl}/en/${enPath}/${item.slug}`;
+    const lastmod = formatSitemapDate(item.updated_at || item.created_at || new Date());
+    const alternates = { tr: trUrl, en: enUrl };
+    routes.push({ loc: trUrl, lastmod, changefreq, priority, alternates });
+    routes.push({ loc: enUrl, lastmod, changefreq, priority, alternates });
+  });
+  return routes;
+}
+
+async function generateEventRoutes(baseUrl) {
+  try {
+    const events = await getAllEvents('tr');
+    return buildLocalizedDetailRoutes(baseUrl, events || [], {
+      trPath: 'etkinlik', enPath: 'event', priority: '0.75', changefreq: 'weekly',
+    });
+  } catch (error) {
+    console.error('Error generating event routes:', error);
+    return [];
+  }
+}
+
+async function generateMentorshipRoutes(baseUrl) {
+  try {
+    const mentorships = await getPublicMentorships('tr');
+    return buildLocalizedDetailRoutes(baseUrl, mentorships || [], {
+      trPath: 'mentorluk', enPath: 'mentorship', priority: '0.7', changefreq: 'weekly',
+    });
+  } catch (error) {
+    console.error('Error generating mentorship routes:', error);
+    return [];
+  }
+}
+
+async function generateInternshipRoutes(baseUrl) {
+  try {
+    const opportunities = await getActiveOpportunities('tr');
+    return buildLocalizedDetailRoutes(baseUrl, opportunities || [], {
+      trPath: 'stajlar', enPath: 'internships', priority: '0.65', changefreq: 'weekly',
+    });
+  } catch (error) {
+    console.error('Error generating internship routes:', error);
+    return [];
+  }
+}
+
 // Generate XML sitemap
 function generateSitemapXML(routes) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -392,11 +503,14 @@ export async function GET() {
     console.log('🚀 Generating sitemap for:', baseUrl);
     
     // Generate route types (including blog + packages)
-    const [staticRoutes, courseRoutes, packageRoutes, blogRoutes] = await Promise.all([
+    const [staticRoutes, courseRoutes, packageRoutes, blogRoutes, eventRoutes, mentorshipRoutes, internshipRoutes] = await Promise.all([
       generateStaticRoutes(baseUrl),
       generateCourseRoutes(baseUrl),
       generatePackageRoutes(baseUrl),
-      generateBlogRoutes(baseUrl)
+      generateBlogRoutes(baseUrl),
+      generateEventRoutes(baseUrl),
+      generateMentorshipRoutes(baseUrl),
+      generateInternshipRoutes(baseUrl)
     ]);
     
     // Combine all routes
@@ -404,14 +518,17 @@ export async function GET() {
       ...staticRoutes,
       ...courseRoutes,
       ...packageRoutes,
-      ...blogRoutes
+      ...blogRoutes,
+      ...eventRoutes,
+      ...mentorshipRoutes,
+      ...internshipRoutes
     ];
     
     // Sort routes by priority (highest first)
     allRoutes.sort((a, b) => parseFloat(b.priority) - parseFloat(a.priority));
     
     console.log(`✅ Generated sitemap with ${allRoutes.length} URLs`);
-    console.log(`📊 Static: ${staticRoutes.length}, Courses: ${courseRoutes.length}, Packages: ${packageRoutes.length}, Blog: ${blogRoutes.length}`);
+    console.log(`📊 Static: ${staticRoutes.length}, Courses: ${courseRoutes.length}, Packages: ${packageRoutes.length}, Blog: ${blogRoutes.length}, Events: ${eventRoutes.length}, Mentorships: ${mentorshipRoutes.length}, Internships: ${internshipRoutes.length}`);
     
     // Generate XML
     const xml = generateSitemapXML(allRoutes);
