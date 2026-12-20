@@ -68,11 +68,9 @@ interface SimilarCourse {
   duration?: string;
 }
 
-const CourseSidebar: React.FC<CourseSidebarProps> = ({ 
-  course = {} as Course, 
-  slug = 'course-slug', 
-  locale = 'tr', 
-  sections = []
+const CourseSidebar: React.FC<CourseSidebarProps> = ({
+  course = {} as Course,
+  locale = 'tr'
 }) => {
   const router = useRouter();
   const { user, isSignedIn } = useUser();
@@ -248,28 +246,6 @@ const CourseSidebar: React.FC<CourseSidebarProps> = ({
     return () => window.removeEventListener('resize', handleResize);
   }, [showDurationTooltip, calculateTooltipPosition]);
 
-  // CourseSections ile aynı süre hesaplama mantığı
-  const calculateSectionDuration = (lessons: Lesson[]) => {
-    if (!lessons || lessons.length === 0) return '0 dk';
-    
-    let totalMinutes = 0;
-    lessons.forEach(lesson => {
-      const duration = lesson.duration;
-      if (duration.includes('dk')) {
-        totalMinutes += parseInt(duration.replace('dk', '').trim()) || 0;
-      } else if (duration.includes('sa')) {
-        totalMinutes += (parseInt(duration.replace('sa', '').trim()) || 0) * 60;
-      }
-    });
-
-    if (totalMinutes >= 60) {
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-      return `${hours}sa${minutes > 0 ? ` ${minutes}dk` : ''}`;
-    }
-    
-    return `${totalMinutes}dk`;
-  };
 
   const getTotalDuration = () => {
     // Paketler için doğrudan veritabanındaki duration alanını kullan

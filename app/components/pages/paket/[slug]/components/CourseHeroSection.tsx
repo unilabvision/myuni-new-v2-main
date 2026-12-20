@@ -1,12 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { Play, RotateCcw, CheckCircle, RotateCcw as Replay } from 'lucide-react';
 
-// Use the existing global types from your global.d.ts file
-type VimeoPlayer = import('../../../../../types/global').VimeoPlayer;
-type VimeoEventData = import('../../../../../types/global').VimeoEventData;
 
 interface CourseHeroSectionTexts {
   preview?: string;
@@ -59,33 +55,11 @@ interface CourseHeroSectionProps {
   locale?: string;
 }
 
-interface VimeoVideo {
-  id: string;
-  lesson_id: string | null;
-  title: string;
-  description: string | null;
-  vimeo_id: string | null;
-  video_url: string | null;
-  thumbnail_url: string | null;
-  duration_seconds: number | null;
-  order_index: number | null;
-  vimeo_hash: string | null;
-}
 
-interface UserProgress {
-  watch_time_seconds: number;
-  last_position_seconds: number;
-  is_completed: boolean;
-  completed_at?: string;
-}
 
-const CourseHeroSection: React.FC<CourseHeroSectionProps> = ({ 
-  course, 
-  texts = { preview: 'Önizleme' },
-  courseId,
-  courseSlug,
-  userId,
-  locale = 'tr'
+const CourseHeroSection: React.FC<CourseHeroSectionProps> = ({
+  course,
+  courseSlug
 }) => {
   const [loading, setLoading] = useState(true);
   const [courseData, setCourseData] = useState<CourseData | null>(course || null);

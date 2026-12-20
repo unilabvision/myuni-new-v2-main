@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { MyUNIVideo } from './MyUNIVideo';
 import { MyUNINotes } from './MyUNINotes';
 import { MyUNIQuick } from './MyUNIQuick';
-import { Play, FileText, Zap, Users, Calendar, Brain } from 'lucide-react';
+import { Play, FileText, Users, Calendar, Brain } from 'lucide-react';
 
 interface MixedContentProps {
   contentId: string; // lessonId veya sessionId
@@ -129,9 +129,6 @@ export function MixedContent({
     }
   };
 
-  const getThemeColor = () => {
-    return type === 'course' ? '#990000' : '#2563eb';
-  };
 
   const getBgThemeColorClass = () => {
     return type === 'course' ? 'bg-[#990000]' : 'bg-blue-600';
@@ -174,7 +171,7 @@ export function MixedContent({
             contentId={contentId}
             userId={userId}
             type={type}
-            onComplete={async (score) => {
+            onComplete={async (_score) => {
               if (onComplete) {
                 await onComplete();
               }

@@ -138,7 +138,7 @@ const projectsData: { [key: string]: ProjectsContent } = {
             icon: "bookOpen",
             status: "active",
             technologies: ["AI/ML", "Web Development", "Data Analytics"],
-            link: "https://myunilab.net"
+            link: "https://www.myunilab.net"
           },
           {
             id: "phylogenetica",
@@ -177,7 +177,7 @@ const projectsData: { [key: string]: ProjectsContent } = {
             icon: "bookOpen",
             status: "active",
             technologies: ["AI/ML", "Web Development", "Data Analytics"],
-            link: "https://myunilab.net"
+            link: "https://www.myunilab.net"
           },
           {
             id: "postozen",
@@ -296,7 +296,7 @@ const projectsData: { [key: string]: ProjectsContent } = {
             icon: "bookOpen",
             status: "active",
             technologies: ["AI/ML", "Web Development", "Data Analytics"],
-            link: "https://myunilab.net"
+            link: "https://www.myunilab.net"
           },
           {
             id: "phylogenetica",
@@ -335,7 +335,7 @@ const projectsData: { [key: string]: ProjectsContent } = {
             icon: "bookOpen",
             status: "active",
             technologies: ["AI/ML", "Web Development", "Data Analytics"],
-            link: "https://myunilab.net"
+            link: "https://www.myunilab.net"
           },
           {
             id: "postozen",

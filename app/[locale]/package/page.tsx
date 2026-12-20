@@ -68,7 +68,7 @@ export async function generateMetadata({
   const { locale } = await params;
   const isEn = locale === 'en';
   const path = isEn ? 'package' : 'paket';
-  const canonicalUrl = `https://myunilab.net/${locale}/${path}`;
+  const canonicalUrl = `https://www.myunilab.net/${locale}/${path}`;
   const title = isEn
     ? 'Training Packages | MyUNI - myunilab.net'
     : 'Eğitim Paketleri | MyUNI - myunilab.net';
@@ -107,8 +107,8 @@ export async function generateMetadata({
     alternates: {
       canonical: canonicalUrl,
       languages: {
-        tr: 'https://myunilab.net/tr/paket',
-        en: 'https://myunilab.net/en/package',
+        tr: 'https://www.myunilab.net/tr/paket',
+        en: 'https://www.myunilab.net/en/package',
       },
     },
     openGraph: {
@@ -118,7 +118,7 @@ export async function generateMetadata({
       siteName: 'MyUNI Eğitim Platformu',
       images: [
         {
-          url: 'https://myunilab.net/og-image.jpg',
+          url: 'https://www.myunilab.net/og-image.jpg',
           width: 1200,
           height: 630,
           alt: isEn ? 'MyUNI Training Packages' : 'MyUNI Eğitim Paketleri',
@@ -131,7 +131,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://myunilab.net/twitter-image.jpg'],
+      images: ['https://www.myunilab.net/twitter-image.jpg'],
     },
     other: {
       'script:ld+json': JSON.stringify({
@@ -139,11 +139,11 @@ export async function generateMetadata({
         '@graph': [
           {
             '@type': 'EducationalOrganization',
-            '@id': 'https://myunilab.net/#organization',
+            '@id': 'https://www.myunilab.net/#organization',
             name: 'MyUNI',
             alternateName: ['MyUNI Lab', 'myunilab.net'],
-            url: 'https://myunilab.net',
-            logo: 'https://myunilab.net/logo.png',
+            url: 'https://www.myunilab.net',
+            logo: 'https://www.myunilab.net/logo.png',
           },
           {
             '@type': 'CollectionPage',
@@ -151,8 +151,8 @@ export async function generateMetadata({
             name: title,
             description,
             url: canonicalUrl,
-            isPartOf: { '@id': 'https://myunilab.net/#website' },
-            about: { '@id': 'https://myunilab.net/#organization' },
+            isPartOf: { '@id': 'https://www.myunilab.net/#website' },
+            about: { '@id': 'https://www.myunilab.net/#organization' },
             inLanguage: isEn ? 'en' : 'tr',
           },
           {
@@ -182,7 +182,7 @@ export async function generateMetadata({
                 '@type': 'ListItem',
                 position: 1,
                 name: 'MyUNI',
-                item: `https://myunilab.net/${locale}`,
+                item: `https://www.myunilab.net/${locale}`,
               },
               {
                 '@type': 'ListItem',

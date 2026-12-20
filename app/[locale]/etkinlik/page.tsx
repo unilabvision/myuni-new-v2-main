@@ -65,7 +65,7 @@ export async function generateMetadata({
       locale: locale === 'tr' ? 'tr_TR' : 'en_US',
       images: [
         {
-          url: 'https://myunilab.net/og-events.jpg',
+          url: 'https://www.myunilab.net/og-events.jpg',
           width: 1200,
           height: 630,
           alt: title,
@@ -76,13 +76,13 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: ['https://myunilab.net/twitter-events.jpg'],
+      images: ['https://www.myunilab.net/twitter-events.jpg'],
     },
     alternates: {
-      canonical: `https://myunilab.net/${locale}/${locale === 'tr' ? 'etkinlik' : 'event'}`,
+      canonical: `https://www.myunilab.net/${locale}/${locale === 'tr' ? 'etkinlik' : 'event'}`,
       languages: {
-        'tr': 'https://myunilab.net/tr/etkinlik',
-        'en': 'https://myunilab.net/en/event',
+        'tr': 'https://www.myunilab.net/tr/etkinlik',
+        'en': 'https://www.myunilab.net/en/event',
       },
     },
   };

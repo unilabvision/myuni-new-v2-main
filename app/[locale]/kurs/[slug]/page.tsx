@@ -22,9 +22,9 @@ export async function generateMetadata({
   const { locale, slug } = resolvedParams;
   
   const courseType = locale === 'tr' ? 'kurs' : 'course';
-  const canonicalUrl = `https://myunilab.net/${locale}/${courseType}/${slug}`;
-  const trPath = `https://myunilab.net/tr/kurs/${slug}`;
-  const enPath = `https://myunilab.net/en/course/${slug}`;
+  const canonicalUrl = `https://www.myunilab.net/${locale}/${courseType}/${slug}`;
+  const trPath = `https://www.myunilab.net/tr/kurs/${slug}`;
+  const enPath = `https://www.myunilab.net/en/course/${slug}`;
 
   // Kurs bilgilerini al
   let courseData = null;
@@ -148,7 +148,7 @@ export async function generateMetadata({
       siteName: "MyUNI Eğitim Platformu",
       images: [
         {
-          url: courseData?.image || courseData?.thumbnail_url || `https://myunilab.net/og-course-${slug}.jpg`,
+          url: courseData?.image || courseData?.thumbnail_url || `https://www.myunilab.net/og-course-${slug}.jpg`,
           width: 1200,
           height: 630,
           alt: `${courseTitle || slug} ${locale === 'tr' ? 'kursu' : 'course'}`,
@@ -161,7 +161,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: title.length > 70 ? title.substring(0, 67) + '...' : title,
       description: description.length > 200 ? description.substring(0, 197) + '...' : description,
-      images: [courseData?.image || courseData?.thumbnail_url || courseData?.banner?.url || `https://myunilab.net/twitter-course-${slug}.jpg`],
+      images: [courseData?.image || courseData?.thumbnail_url || courseData?.banner?.url || `https://www.myunilab.net/twitter-course-${slug}.jpg`],
     },
     other: {
       "script:ld+json": JSON.stringify({
@@ -174,8 +174,8 @@ export async function generateMetadata({
         "provider": {
           "@type": "EducationalOrganization",
           "name": "MyUNI",
-          "url": "https://myunilab.net",
-          "logo": "https://myunilab.net/logo.png",
+          "url": "https://www.myunilab.net",
+          "logo": "https://www.myunilab.net/logo.png",
           "sameAs": [
             "https://x.com/myuniturkiye",
             "https://linkedin.com/company/myuniturkiye",

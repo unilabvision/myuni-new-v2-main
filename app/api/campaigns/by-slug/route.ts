@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { getCachedPublicCampaign, publicCampaignMatchesSlug } from '@/lib/publicCampaign';
 
 type CampaignRow = {
   id: string;
@@ -124,6 +125,25 @@ export async function GET(request: NextRequest) {
           if (!c.campaign_name) return false;
           return createSlug(c.campaign_name) === slug;
         }) || null;
+    }
+
+    if (!campaign) {
+      // The listing page can show a plain public promo code (is_campaign=false,
+      // no campaign_slug) and links to it by its slugified title or code.
+      // Resolve that one code only, so this never exposes more than the listing.
+      const publicCampaign = await getCachedPublicCampaign();
+      if (publicCampaign && publicCampaignMatchesSlug(publicCampaign, slug)) {
+        // Copy only the columns this endpoint normally returns; the shared row
+        // also carries balance fields the public listing never exposes.
+        const row = publicCampaign as unknown as Record<string, unknown>;
+        const picked = Object.fromEntries(
+          CAMPAIGN_SELECT.split(',').map((column) => [column, row[column] ?? null])
+        ) as CampaignRow;
+        campaign = {
+          ...picked,
+          campaign_name: publicCampaign.campaign_name || publicCampaign.code,
+        };
+      }
     }
 
     if (!campaign) {

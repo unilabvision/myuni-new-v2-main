@@ -1,7 +1,7 @@
 // app/[locale]/watch/event/[slug]/page.tsx
 "use client";
 
-import React, { useState, useEffect, useCallback, use } from 'react';
+import React, { useState, useEffect, useCallback, use, type ComponentProps } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { useSearchParams } from 'next/navigation';
 import { Play, FileText, Zap, StickyNote, PlusCircle, Bot, BarChart3, Calendar, MapPin } from 'lucide-react';
@@ -262,7 +262,6 @@ export default function EventWatchPage({ params }: EventWatchPageProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isEnrolled, setIsEnrolled] = useState(false);
-  const [enrollmentLoading, setEnrollmentLoading] = useState(false);
   const [dataFetched, setDataFetched] = useState(false);
   const [progressUpdateTrigger, setProgressUpdateTrigger] = useState(0);
   const [liveProgress, setLiveProgress] = useState<{ progress: number; completedLessons: number; totalLessons: number } | null>(null);
@@ -299,12 +298,13 @@ export default function EventWatchPage({ params }: EventWatchPageProps) {
   };
 
   // Helper function to validate event data structure
-  const validateEventData = (eventData: any): eventData is EventWithContent => {
-    if (!eventData || !eventData.event || !eventData.sections || !Array.isArray(eventData.sections)) {
+  const validateEventData = (eventData: unknown): eventData is EventWithContent => {
+    const data = eventData as { event?: unknown; sections?: unknown } | null;
+    if (!data || !data.event || !data.sections || !Array.isArray(data.sections)) {
       return false;
     }
 
-    for (const section of eventData.sections) {
+    for (const section of data.sections as Array<{ lessons?: unknown } | null>) {
       if (!section || (section.lessons !== undefined && !Array.isArray(section.lessons))) {
         return false;
       }
@@ -669,52 +669,10 @@ export default function EventWatchPage({ params }: EventWatchPageProps) {
     }
   };
 
-  const handleEnrollNow = async () => {
-    if (!user || !event) return;
 
-    try {
-      setEnrollmentLoading(true);
-
-      const resultRes = await fetch('/api/event-enrollment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          eventId: event.id,
-          userEmail: user.emailAddresses?.[0]?.emailAddress,
-          userName: [user.firstName, user.lastName].filter(Boolean).join(' '),
-        }),
-      });
-      const result = await resultRes.json();
-
-      if (result.success) {
-        setIsEnrolled(true);
-        setError(null);
-        await fetchEventData();
-      } else {
-        setError(result.error || result.message || 'Failed to enroll');
-      }
-    } catch (err) {
-      console.error('Enrollment error:', err);
-      setError('Failed to enroll in event');
-    } finally {
-      setEnrollmentLoading(false);
-    }
-  };
-
-  const handleLessonSelect = (lesson: any) => {
+  const handleLessonSelect = (lesson: Lesson & { _sectionId?: string }) => {
     setSelectedLesson(lesson);
     setActiveView('content');
-
-    // Find the section this lesson belongs to
-    let sectionTitle = '';
-    if (event) {
-      for (const section of event.sections) {
-        if (section.lessons.some(l => l.id === lesson.id)) {
-          sectionTitle = section.title;
-          break;
-        }
-      }
-    }
 
     // Update the URL with user-friendly section names instead of IDs
     try {
@@ -810,7 +768,7 @@ export default function EventWatchPage({ params }: EventWatchPageProps) {
     }
   };
 
-  const handleNoteCreate = (note: string) => {
+  const handleNoteCreate = (_note: string) => {
     // Handle note creation
   };
 
@@ -1218,7 +1176,7 @@ export default function EventWatchPage({ params }: EventWatchPageProps) {
             contentId={selectedLesson.id}
             userId={user?.id || ''}
             type="event"
-            onComplete={async (score) => {
+            onComplete={async (_score) => {
               await handleLessonCompletion(selectedLesson.id);
             }}
           />
@@ -1334,7 +1292,7 @@ export default function EventWatchPage({ params }: EventWatchPageProps) {
 
       <div className="flex-1 flex flex-col min-w-0 h-full">
         <EventHeader
-          selectedSession={selectedLesson as any}
+          selectedSession={selectedLesson as unknown as ComponentProps<typeof EventHeader>['selectedSession']}
           activeView={activeView}
           rightSidebarOpen={rightSidebarOpen}
           onLeftSidebarToggle={handleLeftSidebarToggle}

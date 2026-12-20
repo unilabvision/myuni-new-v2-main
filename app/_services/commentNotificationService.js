@@ -1,9 +1,9 @@
 // app/_services/commentNotificationService.js - Comment Notification Service
 import nodemailer from 'nodemailer';
+import { resolvePublicBaseUrl } from '../../lib/publicBaseUrl';
 
 function getPublicSiteBase() {
   try {
-    const { resolvePublicBaseUrl } = require('../../lib/publicBaseUrl');
     return resolvePublicBaseUrl();
   } catch {
     const raw = String(process.env.NEXT_PUBLIC_BASE_URL || '')
@@ -423,7 +423,7 @@ const sendThankYouEmailToCommenter = async (commentData, contentInfo, locale = '
           }
         </p>
         <div style="text-align: left; margin-top: 20px;">
-          <a href="https://myunilab.net/tr/iletisim" 
+          <a href="https://www.myunilab.net/tr/iletisim" 
              style="display: inline-block; background-color: #f39c12; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: 500;">
             ${isTurkish ? 'Yardım Formu' : 'Help Form'}
           </a>
@@ -627,7 +627,7 @@ ${isTurkish
   ? 'Görüşünüzü bizimle paylaştığınız için teşekkür ederiz. Sizden gelecek her öneri, sonraki eğitimleri daha iyi hale getirmemize yardımcı olacaktır. Eğitimimizi daha faydalı kılmak için önerilerinizi duymaktan memnuniyet duyarız.'
   : 'Thank you for sharing your feedback with us. Every suggestion you provide will help us make future trainings better. We would be happy to hear your suggestions to make our training more beneficial.'
 }
-${isTurkish ? 'Yardım Formu' : 'Help Form'}: https://myunilab.net/tr/iletisim
+${isTurkish ? 'Yardım Formu' : 'Help Form'}: https://www.myunilab.net/tr/iletisim
 ` : ''}
 
 ${isTurkish ? `${contentTypeText}i görüntülemek için` : `To view the ${contentType.toLowerCase()}`}: ${getPublicSiteBase()}/${locale}/${isEvent ? (locale === 'tr' ? 'etkinlik' : 'event') : 'kurs'}/${contentInfo.slug}

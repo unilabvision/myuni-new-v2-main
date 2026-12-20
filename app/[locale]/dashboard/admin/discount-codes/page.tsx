@@ -3,19 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import {
-  ArrowLeft,
-  Plus,
-  Pencil,
-  Trash2,
-  Tag,
-  Calendar,
-  Percent,
-  Hash,
-  Copy,
-  CheckCircle,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, Plus, Pencil, Trash2, Tag, Copy, CheckCircle, X } from 'lucide-react';
 
 interface DiscountCodeRow {
   id: string;
@@ -94,7 +82,7 @@ export default function AdminDiscountCodesPage() {
         return;
       }
       setList(Array.isArray(json.data) ? json.data : []);
-    } catch (e) {
+    } catch {
       setError('Bağlantı hatası');
       setList([]);
     } finally {
@@ -213,7 +201,7 @@ export default function AdminDiscountCodesPage() {
       }
       closeModal();
       fetchList();
-    } catch (err) {
+    } catch {
       setSubmitError('İstek gönderilemedi');
     } finally {
       setSubmitLoading(false);

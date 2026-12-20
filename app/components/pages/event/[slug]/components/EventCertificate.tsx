@@ -28,20 +28,7 @@ interface EventCertificateProps {
   texts?: ComponentTexts;
 }
 
-const EventCertificate: React.FC<EventCertificateProps> = ({ 
-  event = {
-    id: '',
-    title: '',
-    description: null,
-    event_type: 'webinar',
-    organizer_name: null,
-    start_date: new Date().toISOString(),
-    end_date: null,
-    duration_minutes: null,
-    category: null,
-    tags: null
-  },
-  userId = 'guest',
+const EventCertificate: React.FC<EventCertificateProps> = ({
   texts = {}
 }) => {
   // Helper function to get text with fallback

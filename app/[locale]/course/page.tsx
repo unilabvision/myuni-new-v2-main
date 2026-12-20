@@ -1,6 +1,9 @@
 // app/[locale]/course/page.tsx
 import CourseListPage from '../../components/pages/kurs/CourseListPage';
 
+// Same listing as /tr/kurs; its generateMetadata already handles locale 'en'.
+export { generateMetadata } from '../kurs/page';
+
 interface CoursePageProps {
   params: Promise<{
     locale: string;

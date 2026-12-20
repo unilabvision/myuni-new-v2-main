@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation'; // Next.js 13+ için
-import { BookOpen, FileText, Download, Zap, Award } from 'lucide-react';
+import { BookOpen, FileText, Zap, Award } from 'lucide-react';
 
 interface CourseFeaturesTexts {
   myuniEbook?: string;

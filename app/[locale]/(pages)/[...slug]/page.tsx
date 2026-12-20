@@ -162,11 +162,6 @@ export async function generateMetadata({ params }: { params: Promise<PageParams>
   const currentSlug = pageRoutes[pageType as keyof typeof pageRoutes]?.[locale as 'tr' | 'en'] || slugString;
   const canonicalUrl = `${baseUrl}/${locale}/${currentSlug}`;
 
-  // Get alternate language slug
-  const alternateLocale = locale === 'tr' ? 'en' : 'tr';
-  const alternateSlug = pageRoutes[pageType as keyof typeof pageRoutes]?.[alternateLocale as 'tr' | 'en'] || currentSlug;
-  const alternateUrl = `${baseUrl}/${alternateLocale}/${alternateSlug}`;
-
   // Build full title
   const title = `${pageContent.title} | ${locale === 'tr' ? 'MyUNI Eğitim Platformu' : 'MyUNI Education Platform'}`;
 

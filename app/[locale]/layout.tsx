@@ -38,7 +38,7 @@ function getPageTypeFromUrl(url: string, locale: string): {
   description: string;
   canonical: string;
 } {
-  const baseUrl = 'https://myunilab.net';
+  const baseUrl = 'https://www.myunilab.net';
 
   // Remove locale from URL to get clean path
   const cleanPath = url.replace(`/${locale}`, '') || '/';
@@ -198,15 +198,6 @@ export async function generateMetadata({
   const currentPath = pathSegments.length > 0 ? `/${pathSegments.join('/')}` : '/';
 
   const pageInfo = getPageTypeFromUrl(currentPath, locale);
-  const localizePath = (path: string, targetLocale: 'tr' | 'en') => {
-    let next = path === '/' ? '' : path;
-    next = next
-      .replace(/\/(course|kurs)/, targetLocale === 'tr' ? '/kurs' : '/course')
-      .replace(/\/(package|paket)/, targetLocale === 'tr' ? '/paket' : '/package');
-    return `https://myunilab.net/${targetLocale}${next}`;
-  };
-  const trPath = localizePath(currentPath, 'tr');
-  const enPath = localizePath(currentPath, 'en');
 
   const sameAs = [
     "https://x.com/myuniturkiye",
@@ -217,13 +208,13 @@ export async function generateMetadata({
 
   const organizationNode = {
     "@type": "EducationalOrganization",
-    "@id": "https://myunilab.net/#organization",
+    "@id": "https://www.myunilab.net/#organization",
     name: "MyUNI Eğitim Platformu",
     alternateName: ["MyUNI", "MyUNI Lab", "myunilab.net"],
-    url: "https://myunilab.net",
+    url: "https://www.myunilab.net",
     logo: {
       "@type": "ImageObject",
-      url: "https://myunilab.net/logo.png",
+      url: "https://www.myunilab.net/logo.png",
     },
     description: pageInfo.description,
     sameAs,
@@ -236,19 +227,19 @@ export async function generateMetadata({
 
   const websiteNode = {
     "@type": "WebSite",
-    "@id": "https://myunilab.net/#website",
+    "@id": "https://www.myunilab.net/#website",
     name: "MyUNI",
     alternateName: "MyUNI Lab",
-    url: "https://myunilab.net",
+    url: "https://www.myunilab.net",
     inLanguage: ["tr", "en"],
-    publisher: { "@id": "https://myunilab.net/#organization" },
+    publisher: { "@id": "https://www.myunilab.net/#organization" },
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
         urlTemplate: locale === 'tr'
-          ? "https://myunilab.net/tr/blog?search={search_term_string}"
-          : "https://myunilab.net/en/blog?search={search_term_string}",
+          ? "https://www.myunilab.net/tr/blog?search={search_term_string}"
+          : "https://www.myunilab.net/en/blog?search={search_term_string}",
       },
       "query-input": "required name=search_term_string",
     },
@@ -264,7 +255,7 @@ export async function generateMetadata({
             : (locale === 'tr' ? "MyUNI Kursları" : "MyUNI Courses"),
           description: pageInfo.description,
           url: pageInfo.canonical,
-          provider: { "@id": "https://myunilab.net/#organization" },
+          provider: { "@id": "https://www.myunilab.net/#organization" },
           educationalLevel: "all-levels",
           teaches: locale === 'tr' ? "Teknoloji ve İş Becerileri" : "Technology and Business Skills",
         }
@@ -277,7 +268,7 @@ export async function generateMetadata({
               : (locale === 'tr' ? "MyUNI Eğitim Paketleri" : "MyUNI Training Packages"),
             description: pageInfo.description,
             url: pageInfo.canonical,
-            provider: { "@id": "https://myunilab.net/#organization" },
+            provider: { "@id": "https://www.myunilab.net/#organization" },
             educationalLevel: "all-levels",
             teaches: locale === 'tr' ? "Çoklu kurs eğitim paketleri" : "Multi-course training packages",
           }
@@ -288,8 +279,8 @@ export async function generateMetadata({
               name: pageInfo.title.split(' | ')[0],
               description: pageInfo.description,
               url: pageInfo.canonical,
-              author: { "@id": "https://myunilab.net/#organization" },
-              publisher: { "@id": "https://myunilab.net/#organization" },
+              author: { "@id": "https://www.myunilab.net/#organization" },
+              publisher: { "@id": "https://www.myunilab.net/#organization" },
               datePublished: new Date().toISOString(),
               dateModified: new Date().toISOString(),
             }
@@ -343,21 +334,16 @@ export async function generateMetadata({
       ],
     authors: [{ name: "MyUNI Eğitim Platformu" }],
     robots: "index, follow",
-    alternates: {
-      canonical: pageInfo.canonical,
-      languages: {
-        'tr': trPath,
-        'en': enPath,
-      },
-    },
+    // No canonical / hreflang / og:url here: a layout only receives `locale`,
+    // so the path is always "/" and every page without its own canonical was
+    // declared a duplicate of the homepage. Pages set these themselves.
     openGraph: {
       title: pageInfo.title,
       description: pageInfo.description,
-      url: pageInfo.canonical,
       siteName: "MyUNI Eğitim Platformu",
       images: [
         {
-          url: "https://myunilab.net/og-image.jpg",
+          url: "https://www.myunilab.net/og-image.jpg",
           width: 1200,
           height: 630,
           alt: locale === 'tr' ? "MyUNI Eğitim Platformu Görseli" : "MyUNI Learning Platform Image",
@@ -370,7 +356,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: pageInfo.title,
       description: pageInfo.description,
-      images: ["https://myunilab.net/twitter-image.jpg"],
+      images: ["https://www.myunilab.net/twitter-image.jpg"],
     },
     other: {
       "script:ld+json": JSON.stringify({

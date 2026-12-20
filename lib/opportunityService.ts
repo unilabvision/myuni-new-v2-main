@@ -186,7 +186,7 @@ function computeMatch(
 }
 
 export async function getActiveOpportunities(
-  locale = 'tr'
+  _locale = 'tr'
 ): Promise<Opportunity[]> {
   const { data, error } = await supabaseAdmin
     .from('myuni_opportunities')

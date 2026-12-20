@@ -192,32 +192,7 @@ interface SubmitResult {
   message?: string;
 }
 
-// Define FileUpload interface to match Supabase expectations
-interface FileUpload {
-  name: string;
-  size: number;
-  type: string;
-  data: string | Buffer;
-  lastModified?: number;
-}
 
-// Helper function to convert File to FileUpload
-const fileToFileUpload = async (file: File): Promise<FileUpload> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      resolve({
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        data: reader.result as string,
-        lastModified: file.lastModified,
-      });
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-};
 
 const DEFAULT_ALLOWED_FILE_TYPES = [
   'application/pdf',
@@ -238,17 +213,6 @@ const ALLOWED_FILE_EXTENSIONS = ['pdf', 'doc', 'docx'];
 
 const DEFAULT_MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
 
-const MIME_LABELS: Record<string, string> = {
-  'application/pdf': 'PDF',
-  'application/msword': 'DOC',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'DOCX',
-  'application/x-pdf': 'PDF',
-  'application/acrobat': 'PDF',
-  'applications/vnd.pdf': 'PDF',
-  'text/pdf': 'PDF',
-  'text/x-pdf': 'PDF',
-  'application/octet-stream': 'Binary'
-};
 
 // Sanitize file name for cross-platform compatibility
 const sanitizeFileName = (fileName: string): string => {
@@ -344,14 +308,8 @@ const getMaxFileSize = (field?: FormField): number => {
   return typeof value === 'number' && value > 0 ? value : DEFAULT_MAX_FILE_SIZE;
 };
 
-const describeAllowedTypes = (types: string[]): string => {
-  if (!types.length) return 'PDF, DOC, DOCX';
-  return types
-    .map(type => MIME_LABELS[type] || type.split('/').pop()?.toUpperCase() || type)
-    .join(', ');
-};
 
-const buildAcceptValue = (types: string[]): string => {
+const buildAcceptValue = (_types: string[]): string => {
   // Always use file extensions for better cross-platform compatibility
   // MIME types can be unreliable across different OS/browsers
   return '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';

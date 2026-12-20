@@ -33,10 +33,10 @@ export async function generateMetadata({
   const isEn = locale === 'en';
 
   const courseType = isEn ? 'package' : 'paket';
-  const canonicalUrl = `https://myunilab.net/${locale}/${courseType}/${slug}`;
-  const trPath = `https://myunilab.net/tr/paket/${slug}`;
-  const enPath = `https://myunilab.net/en/package/${slug}`;
-  const listUrl = `https://myunilab.net/${locale}/${courseType}`;
+  const canonicalUrl = `https://www.myunilab.net/${locale}/${courseType}/${slug}`;
+  const trPath = `https://www.myunilab.net/tr/paket/${slug}`;
+  const enPath = `https://www.myunilab.net/en/package/${slug}`;
+  const listUrl = `https://www.myunilab.net/${locale}/${courseType}`;
 
   let courseData: Awaited<ReturnType<typeof getPackageBySlug>> = null;
   let courseTitle = '';
@@ -77,7 +77,7 @@ export async function generateMetadata({
     courseData?.image ||
     courseData?.thumbnail_url ||
     courseData?.banner?.url ||
-    'https://myunilab.net/og-image.jpg';
+    'https://www.myunilab.net/og-image.jpg';
 
   return {
     title,
@@ -150,10 +150,10 @@ export async function generateMetadata({
             image: imageUrl,
             provider: {
               '@type': 'EducationalOrganization',
-              '@id': 'https://myunilab.net/#organization',
+              '@id': 'https://www.myunilab.net/#organization',
               name: 'MyUNI',
-              url: 'https://myunilab.net',
-              logo: 'https://myunilab.net/logo.png',
+              url: 'https://www.myunilab.net',
+              logo: 'https://www.myunilab.net/logo.png',
               sameAs: [
                 'https://x.com/myuniturkiye',
                 'https://linkedin.com/company/myuniturkiye',
@@ -212,7 +212,7 @@ export async function generateMetadata({
                 '@type': 'ListItem',
                 position: 1,
                 name: 'MyUNI',
-                item: `https://myunilab.net/${locale}`,
+                item: `https://www.myunilab.net/${locale}`,
               },
               {
                 '@type': 'ListItem',

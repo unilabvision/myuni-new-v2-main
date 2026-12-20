@@ -128,19 +128,7 @@ async function getEventCertificatePaymentDetails(
   };
 }
 
-interface LessonData {
-  id: string;
-  lesson_type: string;
-  is_active: boolean;
-}
 
-interface ProgressData {
-  lesson_id?: string; // Course için
-  section_id?: string; // Event için
-  is_completed: boolean;
-  quiz_score: number | null;
-  quiz_attempts: number | null;
-}
 
 /**
  * Benzersiz sertifika numarası oluşturur

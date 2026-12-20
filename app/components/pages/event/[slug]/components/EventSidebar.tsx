@@ -2,14 +2,12 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Calendar, Info, AlertCircle, MapPin, Users, ExternalLink, User, Mail, Linkedin } from 'lucide-react';
+import { Calendar, Info, MapPin, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@clerk/nextjs';
 import Image from 'next/image';
 import { getAllEvents } from '../../../../../../lib/eventService';
 import { getEventAttendeeCount } from '../../../../../../lib/eventUtils';
-import { supabase } from '../../../../../../lib/supabase';
-import { isEventRegistrationOpen } from '@/lib/events/eventRegistration';
 import type { PublicRegistrationPackage } from '@/app/types/siteApplicationForms';
 import EventForm from './EventForm';
 import EventRegistrationPackages from './EventRegistrationPackages';
@@ -73,7 +71,6 @@ interface SimilarEvent {
 
 const EventSidebar: React.FC<EventSidebarProps> = ({
   event = {} as Event,
-  slug = 'event-slug',
   locale = 'tr'
 }) => {
   const router = useRouter();
@@ -82,7 +79,6 @@ const EventSidebar: React.FC<EventSidebarProps> = ({
   const [tooltipPosition, setTooltipPosition] = useState('center');
   const [latestEvents, setLatestEvents] = useState<SimilarEvent[]>([]);
   const [loadingLatestEvents, setLoadingLatestEvents] = useState(true);
-  const [imageError, setImageError] = useState(false);
 
   const tooltipRef = useRef<HTMLDivElement>(null);
   const iconRef = useRef<HTMLDivElement>(null);
@@ -91,7 +87,7 @@ const EventSidebar: React.FC<EventSidebarProps> = ({
   const [attendeeCountLocal, setAttendeeCountLocal] = useState<number>(event.current_attendees || 0);
 
   // Mobil sabit buton için state
-  const [showMobileSticky, setShowMobileSticky] = useState(true);
+  const [, setShowMobileSticky] = useState(true);
   const [applicationFormUrl, setApplicationFormUrl] = useState<string | undefined>();
   const [applicationFormChecked, setApplicationFormChecked] = useState(false);
   const [registrationPackages, setRegistrationPackages] = useState<PublicRegistrationPackage[]>([]);
@@ -377,16 +373,7 @@ const EventSidebar: React.FC<EventSidebarProps> = ({
     return eventType;
   };
 
-  // Check registration conditions
-  const isRegistrationOpen = () =>
-    isEventRegistrationOpen({
-      is_registration_open: event.is_registration_open,
-      registration_deadline: event.registration_deadline,
-    });
 
-  const isEventFull = () => {
-    return event.max_attendees && attendeeCountLocal >= event.max_attendees;
-  };
 
   // Tooltip classes
   const getTooltipClasses = () => {
@@ -415,9 +402,6 @@ const EventSidebar: React.FC<EventSidebarProps> = ({
     }
   };
 
-  const handleImageError = () => {
-    setImageError(true);
-  };
 
   // Handle form success and error callbacks
   const handleRegistrationSuccess = () => {

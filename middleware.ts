@@ -64,8 +64,6 @@ const isPublicRoute = createRouteMatcher([
   '/en/sss(.*)',
   '/tr/soon(.*)',
   '/en/soon(.*)',
-  '/tr/temsilcilik(.*)',
-  '/en/temsilcilik(.*)',
   // Payment success pages (public to handle redirects)
   '/tr/payment-success(.*)',
   '/en/payment-success(.*)',
@@ -245,10 +243,6 @@ const isValidRoute = createRouteMatcher([
   '/en/profile(.*)',
   '/tr/member(.*)',
   '/en/member(.*)',
-  '/tr/temsilcilik(.*)',
-  '/en/temsilcilik(.*)',
-  '/en/representative/application',
-  '/tr/representative/application',
   // Payment routes
   '/tr/checkout(.*)',
   '/en/checkout(.*)',

@@ -2,20 +2,7 @@
 "use client";
 
 import React from 'react';
-import { 
-  Play, 
-  FileText, 
-  Users, 
-  BarChart3, 
-  Menu,
-  StickyNote,
-  Calendar,
-  Clock,
-  Video,
-  MapPin,
-  Globe,
-  Zap
-} from 'lucide-react';
+import { Play, FileText, Users, BarChart3, Menu, StickyNote, Calendar, Clock, Video, MapPin, Globe } from 'lucide-react';
 
 // Local EventSession interface that matches our EventWatchPage
 interface EventSession {

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import type { NextConfig } from 'next';
 
 /** Local-only Next overrides. Never applied on Vercel / production builds. */
 function loadLocalDevConfig(): { allowedDevOrigins?: string[] } {
@@ -42,7 +43,7 @@ const nextConfig = {
     root: path.resolve(__dirname),
   },
   serverExternalPackages: ['iyzipay'],
-  webpack: (config: any, { isServer }: { isServer: boolean }) => {
+  webpack: (config: Parameters<NonNullable<NextConfig['webpack']>>[0], { isServer }: { isServer: boolean }) => {
     // react-pdf (pdfjs-dist) canvas paketini isteğe bağlı arar, ancak tarayıcıda bulunmadığı için Next.js derlemesi hata verir.
     config.resolve.alias.canvas = false;
     config.resolve.alias.encoding = false;

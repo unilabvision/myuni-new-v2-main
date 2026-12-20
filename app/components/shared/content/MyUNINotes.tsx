@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { FileText, Download, CheckCircle, Save, Users, Calendar } from 'lucide-react';
+import { FileText, CheckCircle, Save, Users } from 'lucide-react';
 import { getLessonContent, updateUserProgress, getUserLessonProgress } from '../../../../lib/courseService';
 import { getEventLessonContent, updateUserEventProgress, getUserEventLessonProgress } from '../../../../lib/eventService';
 
@@ -165,7 +165,6 @@ export function MyUNINotes({
   type,
   onNoteCreate,
   onComplete,
-  onAIQuestionGenerate,
   texts = {}
 }: MyUNINotesProps) {
   // Use progressId for progress tracking, contentId for content fetching
@@ -416,9 +415,6 @@ export function MyUNINotes({
     }
   };
 
-  const handleMarkAsComplete = async () => {
-    await handleProgressSave(readingTime, true);
-  };
 
   const handleNoteSelect = (note: Note) => {
     setCurrentNote(note);
@@ -563,11 +559,6 @@ export function MyUNINotes({
     return processedSections.join('');
   };
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${String(secs).padStart(2, '0')}`;
-  };
 
   // Get icon based on content type
   const getContentIcon = () => {
@@ -601,20 +592,8 @@ export function MyUNINotes({
     }
   };
 
-  // Get progress label based on content type
-  const getProgressLabel = () => {
-    return type === 'course' ? t.readingProgress : t.participationProgress;
-  };
 
-  // Get time label based on content type
-  const getTimeLabel = () => {
-    return type === 'course' ? t.reading : t.participation;
-  };
 
-  // Get estimated time label based on content type
-  const getEstimatedTimeLabel = () => {
-    return type === 'course' ? t.estimatedReadingTime : t.estimatedParticipationTime;
-  };
 
   if (loading) {
     return (
@@ -650,9 +629,6 @@ export function MyUNINotes({
       </div>
     );
   }
-
-  const estimatedReadingTime = calculateEstimatedReadingTime(currentNote.content);
-  const readingProgress = Math.min((readingTime / estimatedReadingTime) * 100, 100);
 
   return (
     <div className="h-full flex flex-col">
