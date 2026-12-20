@@ -214,7 +214,7 @@ export async function generateMetadata({
     url: "https://www.myunilab.net",
     logo: {
       "@type": "ImageObject",
-      url: "https://www.myunilab.net/logo.png",
+      url: "https://www.myunilab.net/myuni-logo.png",
     },
     description: pageInfo.description,
     sameAs,

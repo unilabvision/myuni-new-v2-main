@@ -417,14 +417,14 @@ export async function generateMetadata({
         baseUrl: 'https://www.myunilab.net',
         author: 'MyUNI Eğitim Platformu',
         publisherName: 'MyUNI',
-        publisherLogo: 'https://www.myunilab.net/logo.png'
+        publisherLogo: 'https://www.myunilab.net/myuni-logo.png'
       },
       en: {
         siteName: 'MyUNI Education Platform Blog',
         baseUrl: 'https://www.myunilab.net',
         author: 'MyUNI Education Platform',
         publisherName: 'MyUNI',
-        publisherLogo: 'https://www.myunilab.net/logo.png'
+        publisherLogo: 'https://www.myunilab.net/myuni-logo.png'
       }
     },
     unilab_vision: {
