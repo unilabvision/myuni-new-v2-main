@@ -18,12 +18,13 @@ import {
 } from './siteApplications/applicationPayments';
 import { syncOrderCourseApplications } from './siteApplications/coursePaymentApplications';
 import { generatePaidEventCertificateForApplication } from './certificateService';
+import type { OrderCartItem, OrderRow } from './orderRow';
 
-function isEventCertificateOrder(order: any): boolean {
+function isEventCertificateOrder(order: OrderRow): boolean {
   return order?.custom_data?.itemType === 'event_certificate';
 }
 
-function resolveSiteApplicationId(order: any): string | null {
+function resolveSiteApplicationId(order: OrderRow): string | null {
   const fromCustom = order?.custom_data?.siteApplicationId;
   if (typeof fromCustom === 'string' && fromCustom.trim()) return fromCustom.trim();
   if (order?.courseid) return String(order.courseid);
@@ -35,7 +36,7 @@ function resolveSiteApplicationId(order: any): string | null {
  * notify Uniboard, complete the order. Does NOT create Clerk enrollments.
  */
 async function finalizeEventCertificateOrder(
-  order: any,
+  order: OrderRow,
   paidPriceNum: number,
   baseCustom: Record<string, unknown>,
   retrieve: IyzicoCheckoutRetrieveResult,
@@ -154,7 +155,7 @@ export type ReconcileResult = {
   errors?: string[];
 };
 
-async function sendConfirmationIfNeeded(order: any, snapshot: OrderSnapshot, paidPriceNum: number) {
+async function sendConfirmationIfNeeded(order: OrderRow, snapshot: OrderSnapshot, paidPriceNum: number) {
   if (order.custom_data?.emailSentAt) {
     return false;
   }
@@ -466,7 +467,7 @@ export async function reconcileOrderWithIyzico(orderId: string): Promise<Reconci
     };
   }
 
-  const cartItems = order.custom_data?.cartItems || [];
+  const cartItems: OrderCartItem[] = order.custom_data?.cartItems || [];
   const orderSnapshot: OrderSnapshot =
     order.custom_data?.orderSnapshot &&
     Array.isArray(order.custom_data.orderSnapshot.items) &&
@@ -477,7 +478,7 @@ export async function reconcileOrderWithIyzico(orderId: string): Promise<Reconci
         )
       : buildOrderSnapshot(
           cartItems.length > 0
-            ? cartItems.map((item: any) => ({
+            ? cartItems.map((item) => ({
                 ...item,
                 price: item.listPrice ?? item.price ?? 0,
               }))

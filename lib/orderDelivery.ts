@@ -4,12 +4,13 @@ import {
   enrollUserInPackage,
   enrollUserInTier,
 } from './enrollmentService';
+import type { OrderRow } from './orderRow';
 
 export type DeliverableItem = {
   id: string;
   type?: string;
-  title?: string;
-  courseId?: string;
+  title?: string | null;
+  courseId?: string | null;
   tierId?: string;
   paidPrice?: number;
   price?: number;
@@ -23,7 +24,7 @@ export type DeliveryResult = {
   errors: string[];
 };
 
-function resolveUserId(order: any): string | null {
+function resolveUserId(order: OrderRow): string | null {
   const fromCustom = order?.custom_data?.userId;
   if (typeof fromCustom === 'string' && fromCustom.startsWith('user_')) {
     return fromCustom;
@@ -153,7 +154,7 @@ export async function deliverItem(
  * Deliver all access for a paid order. Safe to call multiple times.
  */
 export async function deliverOrderAccess(
-  order: any,
+  order: OrderRow,
   priceByItemId?: Map<string, number>
 ): Promise<DeliveryResult> {
   const errors: string[] = [];
@@ -226,7 +227,9 @@ export async function deliverOrderAccess(
       ? cartItems
       : [
           {
-            id: order.courseid,
+            // Single-item orders always carry courseid (written at checkout);
+            // event_certificate and membership orders returned earlier.
+            id: order.courseid as string,
             title: order.coursename,
             type: order.custom_data?.itemType || 'course',
             courseId: order.courseid,
@@ -268,7 +271,7 @@ export async function deliverOrderAccess(
  * Returns true if order appears to have all expected course/product access.
  * Used by callback retries for completed-but-missing-enrollment cases.
  */
-export async function orderNeedsDelivery(order: any): Promise<boolean> {
+export async function orderNeedsDelivery(order: OrderRow): Promise<boolean> {
   // Guest event certificates have no Clerk enrollment — payment is on the application row.
   if (order?.custom_data?.itemType === 'event_certificate') {
     return false;
@@ -298,7 +301,8 @@ export async function orderNeedsDelivery(order: any): Promise<boolean> {
       ? cartItems
       : [
           {
-            id: order.courseid,
+            // Same single-item assumption as deliverOrderAccess above.
+            id: order.courseid as string,
             type: order.custom_data?.itemType || 'course',
             courseId: order.courseid,
             tierId: order.custom_data?.tierId,

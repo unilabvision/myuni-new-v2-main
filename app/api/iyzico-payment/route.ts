@@ -8,12 +8,15 @@ import { resolveDiscountRestrictions, itemMatchesApplicableCourses } from '@/lib
 import {
   buildOrderSnapshot,
   resolveEmailCourseType,
+  type OrderLineItem,
+  type OrderSnapshot,
 } from '@/lib/orderSnapshot';
 import { reconcileOrderWithIyzico } from '@/lib/iyzicoReconcile';
 import { resolvePublicBaseUrl } from '@/lib/publicBaseUrl';
 import {
   assertLegalConsent,
   buildLegalConsentSnapshot,
+  type LegalConsentSnapshot,
 } from '@/lib/legalConsent';
 import { deliverOrderAccess } from '@/lib/orderDelivery';
 import {
@@ -75,7 +78,8 @@ function buildCourseApplicationUrl(params: {
   requirement: MissingCourseApplication;
   locale: string;
   isCartMode: boolean;
-  items: CartItemInput[];
+  /** Only the ids are used (cart mode). */
+  items: Array<{ id: string }>;
   tierId?: string;
 }): string {
   const segment = params.locale === 'en' ? 'course' : 'kurs';
@@ -289,8 +293,59 @@ async function sendOrderConfirmationEmail(params: {
   }
 }
 
+/** One checkout line after its price was re-read from the database. */
+type ValidatedItem = {
+  id: string;
+  title: string;
+  price: number;
+  type: string;
+  slug?: string;
+  courseId?: string;
+  tierId?: string;
+  isFullCourse?: boolean;
+  course_type?: string;
+  eventId?: string;
+  fullData?: unknown;
+};
+
+/** Everything POST collects for the pending `orders` row (see the insert below). */
+type OrderInsertData = {
+  orderId: string;
+  courseId: string;
+  tierId?: string;
+  userEmail: string;
+  courseName: string;
+  amount: number;
+  clerkUserId?: string;
+  userId: string;
+  locale: string;
+  discountCodes: string;
+  discountCodeId: string | null;
+  totalDiscount: number;
+  userPhone: string;
+  userName: string;
+  userAddress: string;
+  userCity: string;
+  userNotes: string;
+  ipAddress: string;
+  userAgent: string;
+  itemType: string;
+  siteApplicationId?: string;
+  courseApplicationIds: string[];
+  courseApplicationLinks: CourseApplicationLink[];
+  eventSlug?: string;
+  cartMode: boolean;
+  cartItems: OrderLineItem[];
+  orderSnapshot: OrderSnapshot;
+  listTotal: number;
+  legalConsent: LegalConsentSnapshot;
+  membershipPlan: Record<string, unknown> | null;
+  // Not set by POST today; the insert reads them, so they stay optional.
+  paymentMethod?: string;
+};
+
 // Sipariş kaydetme fonksiyonu
-async function saveOrderToDatabase(orderData: any) {
+async function saveOrderToDatabase(orderData: OrderInsertData) {
   try {
     const { data: savedOrder, error: orderError } = await supabase
       .from('orders')
@@ -377,15 +432,16 @@ export async function POST(request: Request) {
 
     let iyzipay;
     try {
-      const IyzipayClass = (Iyzipay as any).default || Iyzipay;
+      // iyzipay is CommonJS: depending on bundler interop the class may sit on .default.
+      const IyzipayClass = (Iyzipay as unknown as { default?: typeof Iyzipay }).default || Iyzipay;
       iyzipay = new IyzipayClass({
         apiKey: iyzicoApiKey,
         secretKey: iyzicoSecretKey,
         uri: iyzicoBaseUrl
       });
-    } catch (e: any) {
+    } catch (e) {
       console.error("Iyzipay initialization error:", e);
-      return NextResponse.json({ success: false, message: "Ödeme altyapısı başlatılamadı: " + e.message }, { status: 500 });
+      return NextResponse.json({ success: false, message: "Ödeme altyapısı başlatılamadı: " + (e as Error).message }, { status: 500 });
     }
 
     // Doğrulamalar
@@ -458,7 +514,7 @@ export async function POST(request: Request) {
     }
     const buyerIdentityNumber = isValidIdentityNumber ? suppliedIdentityNumber : '11111111111';
 
-    const validatedItems: any[] = [];
+    const validatedItems: ValidatedItem[] = [];
     let originalTotalAmount = 0;
     // NEVER trust body.totalDiscount — it is recomputed server-side below from
     // discount_codes against the server-validated item prices.
@@ -1018,7 +1074,7 @@ export async function POST(request: Request) {
       discountCodes: appliedDiscountCode || '',
     });
 
-    const orderData = {
+    const orderData: OrderInsertData = {
       orderId,
       courseId: isCartMode ? 'CART' : (isTierPurchase ? body.courseId : validatedItems[0].id),
       tierId: isTierPurchase ? body.tierId : (validatedItems[0]?.type === 'tier' ? validatedItems[0].tierId : undefined),
@@ -1332,10 +1388,10 @@ export async function POST(request: Request) {
     };
 
     return new Promise<NextResponse>((resolve) => {
-      iyzipay.checkoutFormInitialize.create(iyzicoRequest, async function (err: any, result: any) {
+      iyzipay.checkoutFormInitialize.create(iyzicoRequest, async function (err, result) {
         if (err) {
           console.error("Iyzico Error:", err);
-          resolve(NextResponse.json({ success: false, message: "Iyzico hatası: " + err.message }, { status: 500 }));
+          resolve(NextResponse.json({ success: false, message: "Iyzico hatası: " + (err as Error).message }, { status: 500 }));
         } else if (result.status === 'success') {
           // Persist checkout token so we can query Iyzico if callback never arrives
           if (result.token) {
